@@ -1,0 +1,40 @@
+{
+  "@@locale": "en",
+  "appTitle": "Smart Retail Management",
+  "@appTitle": {
+    "description": "Application title shown in the OS task switcher / MaterialApp title."
+  },
+  "appNameShort": "Smart Retail POS",
+  "welcomeBack": "Welcome Back!",
+  "signInSubtitle": "Sign in to continue",
+  "splashTitle": "Smart Retail\nManagement",
+  "@splashTitle": {
+    "description": "Two-line brand title on the splash screen. Keep the line break."
+  },
+  "splashManage": "Manage",
+  "splashSell": "Sell",
+  "splashGrow": "Grow",
+  "splashLoading": "Loading your business...",
+  "splashContinue": "Continue",
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonContinue": "Continue",
+  "commonLoading": "Loading…",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "networkOffline": "Offline — sales are saved locally and will sync automatically.",
+  "networkOnline": "Online",
+  "syncPendingSales": "{count, plural, =0{No sales waiting to sync} =1{1 sale waiting to sync} other{{count} sales waiting to sync}}",
+  "@syncPendingSales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpected": "Something went wrong. Please try again.",
+  "errorNetwork": "Cannot reach the server. Check your connection and try again.",
+  "errorTimeout": "The request timed out. Please try again.",
+  "errorUnauthorized": "Your session has expired. Please sign in again."
+}

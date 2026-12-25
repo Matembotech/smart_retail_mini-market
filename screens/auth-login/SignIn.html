@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Login Screen — Smart Retail Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7e7a1c3b442e5173===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#16A34A',
+        'on-success': '#060606',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#C2410C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'accent-orange': '#F97316',
+        'on-accent-orange': '#060606',
+        'light-primary': '#0B2D5B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#123B73',
+        'light-on-primary-container': '#DBEAFE',
+        'light-secondary': '#14B8A6',
+        'light-on-secondary': '#060606',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#134E4A',
+        'light-tertiary': '#F97316',
+        'light-on-tertiary': '#060606',
+        'light-tertiary-container': '#FFEDD5',
+        'light-on-tertiary-container': '#7C2D12',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93C5FD',
+        'dark-primary': '#B4C6F2',
+        'dark-on-primary': '#041B3D',
+        'dark-primary-container': '#1D3053',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-secondary': '#81D4D8',
+        'dark-on-secondary': '#002021',
+        'dark-secondary-container': '#004F52',
+        'dark-on-secondary-container': '#9DF0F4',
+        'dark-tertiary': '#FFB690',
+        'dark-on-tertiary': '#341100',
+        'dark-tertiary-container': '#552100',
+        'dark-on-tertiary-container': '#FFDBCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#410002',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E4E2E5',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F2024',
+        'dark-surface-container-high': '#292A2E',
+        'dark-surface-container-highest': '#34353A',
+        'dark-on-surface': '#E4E2E5',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C5C6CF',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#E4E2E5',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4C5E84',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-light-surface-container-lowest flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-lg">
+
+    <main class="flex-1 flex flex-col justify-center gap-gutter-lg">
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-16 h-16 rounded-lg bg-light-surface-container-low flex items-center justify-center text-light-primary">
+          <span class="material-symbols-outlined text-display-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shopping_cart</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-primary" data-design-text-token="headline-lg">Smart Retail Management</h1>
+          <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Welcome Back!</p>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Sign in to continue · Sample Data</p>
+        </div>
+      </div>
+
+      <form onsubmit="event.preventDefault()" class="flex flex-col gap-gutter-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant pointer-events-none" aria-hidden="true">person</span>
+          <input type="text" placeholder="Username, Email or Phone" required class="min-h-[48px] w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-gutter-md font-body text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant pointer-events-none" aria-hidden="true">lock</span>
+          <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" required class="min-h-[48px] w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-12 font-body text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          <button type="button" onclick="togglePassword(&#39;login-password&#39;, this)" aria-label="Show password" class="absolute right-1 w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+          </button>
+        </label>
+
+        <a href="../owner-dashboard/OwnerDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[48px] w-full rounded-md bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Login</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm my-gutter-xs">
+          <div class="flex-1 h-px bg-light-outline-variant"></div>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">or</span>
+          <div class="flex-1 h-px bg-light-outline-variant"></div>
+        </div>
+
+        <button type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_scanner</span>
+          <span data-design-text-token="label-lg">Scan QR Code</span>
+        </button>
+      </form>
+    </main>
+
+    <footer class="text-center pt-gutter-sm">
+      <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Version 2.2.0</span>
+    </footer>
+
+  </div>
+
+  <script>
+    function togglePassword(inputId, btn) {
+      var input = document.getElementById(inputId);
+      var icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+  </script>
+
+
+</body></html>

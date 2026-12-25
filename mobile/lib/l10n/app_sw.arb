@@ -1,0 +1,34 @@
+{
+  "@@locale": "sw",
+  "appTitle": "Usimamizi wa Duka Mahiri",
+  "appNameShort": "Smart Retail POS",
+  "welcomeBack": "Karibu Tena!",
+  "signInSubtitle": "Ingia ili kuendelea",
+  "splashTitle": "Usimamizi wa\nDuka Mahiri",
+  "splashManage": "Simamia",
+  "splashSell": "Uza",
+  "splashGrow": "Kukua",
+  "splashLoading": "Inapakia biashara yako...",
+  "splashContinue": "Endelea",
+  "commonRetry": "Jaribu Tena",
+  "commonCancel": "Ghairi",
+  "commonSave": "Hifadhi",
+  "commonContinue": "Endelea",
+  "commonLoading": "Inapakia…",
+  "showPassword": "Onyesha nenosiri",
+  "hidePassword": "Ficha nenosiri",
+  "networkOffline": "Hakuna mtandao — mauzo yanahifadhiwa hapa na yatasawazishwa kiotomatiki.",
+  "networkOnline": "Mtandaoni",
+  "syncPendingSales": "{count, plural, =0{Hakuna mauzo yanayosubiri kusawazishwa} =1{Mauzo 1 yanasubiri kusawazishwa} other{Mauzo {count} yanasubiri kusawazishwa}}",
+  "@syncPendingSales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpected": "Hitilafu imetokea. Tafadhali jaribu tena.",
+  "errorNetwork": "Imeshindikana kufikia seva. Angalia mtandao na ujaribu tena.",
+  "errorTimeout": "Ombi limechelewa. Tafadhali jaribu tena.",
+  "errorUnauthorized": "Kipindi chako kimeisha. Tafadhali ingia tena."
+}

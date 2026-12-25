@@ -1,0 +1,72 @@
+{
+  "report": {
+    "title": "Monthly Report — November 2026",
+    "period": {
+      "year": 2026,
+      "month": 11,
+      "label": "November 2026",
+      "start_at": "2026-10-31T21:00:00+00:00",
+      "end_at": "2026-11-30T21:00:00+00:00",
+      "timezone": "Africa/Dar_es_Salaam"
+    },
+    "currency": "TZS",
+    "business_name": "Smart Retail Management API",
+    "generated_at": "2026-12-21T18:37:20.050124+00:00"
+  },
+  "stock": {
+    "opening_snapshot": [],
+    "closing_snapshot": [],
+    "movements_in_period": {
+      "by_type": [],
+      "receipts_base_qty": "0.0000",
+      "sales_deductions_base_qty": "0.0000",
+      "adjustments_net_base_qty": "0.0000",
+      "refunds_base_qty": "0.0000",
+      "voids_base_qty": "0.0000"
+    },
+    "valuation_note": "Stock snapshots are reconstructed from append-only stock movements and valued at the product's current cost price."
+  },
+  "sales": {
+    "gross_sales": "0.00",
+    "discounts": "0.00",
+    "refunds": "0.00",
+    "voids": "0.00",
+    "net_sales": "0.00",
+    "completed_transactions": 0,
+    "voided_transactions": 0,
+    "refunded_transactions": 0,
+    "draft_transactions": 0
+  },
+  "payments": {
+    "by_method_and_status": [],
+    "confirmed_total": "0.00",
+    "pending_total": "0.00"
+  },
+  "top_selling_products": [],
+  "category_performance": [],
+  "purchases": {
+    "purchase_count": 0,
+    "total_cost": "0.00",
+    "by_supplier": []
+  },
+  "expenses": {
+    "expense_count": 0,
+    "total_amount": "0.00",
+    "by_category": []
+  },
+  "profitability": {
+    "net_sales": "0.00",
+    "cost_of_goods_sold": "0.00",
+    "estimated_gross_margin": "0.00",
+    "cost_basis": "Sale item cost_price_snapshot (base-unit cost) multiplied by base quantity; estimated only."
+  },
+  "employee_activity": [],
+  "exception_summary": {
+    "voided_sales": 0,
+    "refunded_sales": 0,
+    "discounted_sales": 0,
+    "stock_adjustments": 0,
+    "sync_conflicts": 0,
+    "failed_or_expired_payments": 0
+  }
+}

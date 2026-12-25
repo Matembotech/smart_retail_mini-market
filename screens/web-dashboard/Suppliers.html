@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suppliers — Smart Retail Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5004c1ff52454209===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B2D5B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D7E2FF',
+        'on-primary-container': '#001B3F',
+        'primary-tint': '#ECF0FF',
+        'secondary': '#14B8A6',
+        'on-secondary': '#00201C',
+        'secondary-container': '#B4FFF1',
+        'on-secondary-container': '#003731',
+        'secondary-text': '#006B5F',
+        'accent': '#F97316',
+        'on-accent': '#341100',
+        'accent-container': '#FFEDE6',
+        'on-accent-container': '#783200',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#E6F7ED',
+        'on-success-container': '#005320',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000A',
+        'neutral-container': '#F1F0F5',
+        'on-neutral-container': '#44474F',
+        'light-surface': '#F7F9FC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-muted': '#EEF0FB',
+        'light-on-surface': '#181C23',
+        'light-on-surface-muted': '#5B5E67',
+        'light-outline': '#747780',
+        'light-outline-variant': '#E0E2EC',
+        'dark-surface': '#0F172A',
+        'dark-surface-card': '#1E293B',
+        'dark-surface-muted': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-muted': '#9FACBF',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+    <aside id="app-sidebar" class="min-h-screen w-[72px] xl:w-60 shrink-0 bg-primary text-on-primary flex flex-col justify-between">
+      <div>
+        <div class="h-16 px-md xl:px-lg flex items-center justify-between border-b border-on-primary/10">
+          <a href="../dashboard-overview/DashboardOverview.html" class="flex items-center gap-sm rounded-sm">
+            <span class="w-9 h-9 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">storefront</span></span>
+            <span class="sidebar-label hidden xl:inline font-headline text-title-md text-on-primary whitespace-nowrap">Smart Retail</span>
+          </a>
+          <button id="sidebar-toggle" type="button" aria-label="Toggle sidebar" class="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10"><span class="material-symbols-outlined text-[18px]">dock_to_left</span></button>
+        </div>
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="../dashboard-overview/DashboardOverview.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span><span class="sidebar-label hidden xl:inline">Dashboard</span></a>
+          <a href="../sales/Sales.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">point_of_sale</span><span class="sidebar-label hidden xl:inline">Sales</span></a>
+          <a href="../products/Products.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">inventory_2</span><span class="sidebar-label hidden xl:inline">Products</span></a>
+          <a href="../inventory/Inventory.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">warehouse</span><span class="sidebar-label hidden xl:inline">Inventory</span></a>
+          <a href="../purchases/Purchases.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">shopping_cart</span><span class="sidebar-label hidden xl:inline">Purchases</span></a>
+          <a href="../suppliers/Suppliers.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-sm bg-on-primary/15 text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">local_shipping</span><span class="sidebar-label hidden xl:inline">Suppliers</span></a>
+          <a href="../employees/Employees.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">group</span><span class="sidebar-label hidden xl:inline">Employees</span></a>
+          <a href="../permissions/Permissions.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">admin_panel_settings</span><span class="sidebar-label hidden xl:inline">Permissions</span></a>
+          <a href="../expenses/Expenses.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">receipt_long</span><span class="sidebar-label hidden xl:inline">Expenses</span></a>
+          <a href="../reports/Reports.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">assessment</span><span class="sidebar-label hidden xl:inline">Reports</span></a>
+          <a href="../sync-conflicts/SyncConflicts.html" class="flex items-center justify-between gap-sm px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px] shrink-0">sync</span><span class="sidebar-label hidden xl:inline">Sync</span></span><span class="sidebar-label hidden xl:inline-flex items-center justify-center px-sm py-xs rounded-full bg-accent text-on-accent font-mono text-mono-sm">2</span></a>
+          <a href="../audit-log/AuditLog.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">history</span><span class="sidebar-label hidden xl:inline">Audit Log</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0">settings</span><span class="sidebar-label hidden xl:inline">Settings</span></a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-on-primary/10">
+        <div class="flex items-center gap-md">
+          <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-title-sm shrink-0">JM</div>
+          <div class="sidebar-label hidden xl:block min-w-0">
+            <p class="text-title-sm text-on-primary truncate">Kariakoo Mini Mart</p>
+            <p class="text-body-sm text-on-primary/70 truncate">Juma Mkwawa · Owner</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-card border-b border-light-outline-variant px-lg flex items-center justify-between gap-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs text-body-sm text-light-on-surface-muted">
+          <span>Smart Retail</span><span aria-hidden="true">/</span>
+          <h1 class="font-headline text-title-md text-light-on-surface">Suppliers</h1>
+        </nav>
+        <div class="flex items-center gap-md">
+          <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface p-xs">
+            <button type="button" class="px-sm py-xs rounded-full bg-primary text-on-primary text-label-sm">EN</button>
+            <button type="button" class="px-sm py-xs rounded-full text-light-on-surface-muted text-label-sm">SW</button>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-headline text-label-md flex items-center justify-center">JM</span>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1200px] mx-auto p-page-margin flex flex-col gap-lg">
+        <section class="bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-wrap items-center justify-between gap-md">
+          <input type="search" aria-label="Search suppliers" placeholder="Search supplier name or city..." class="w-72 px-md py-xs rounded-sm border border-light-outline-variant bg-light-surface text-body-sm">
+          <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).showModal()" class="inline-flex items-center gap-xs px-lg py-sm rounded-sm bg-primary text-on-primary text-label-lg hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Add supplier</span>
+          </button>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+            <header class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Bakhresa Food Products</h2>
+                <p class="text-body-sm text-light-on-surface-muted">Nyerere Rd, Dar es Salaam · Contact: Salim Said</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">Outstanding</span>
+            </header>
+            <div class="grid grid-cols-2 gap-md">
+              <div><p class="text-body-sm text-light-on-surface-muted">Phone</p><p class="font-mono text-mono-sm">+255 754 310 220</p></div>
+              <div><p class="text-body-sm text-light-on-surface-muted">Outstanding balance</p><p class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 1,240,000</p></div>
+            </div>
+            <footer class="flex justify-end gap-sm pt-md border-t border-light-outline-variant">
+              <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).showModal()" class="px-md py-sm rounded-sm border border-light-outline-variant text-label-md hover:bg-light-surface-muted">Edit supplier</button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+            <header class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Bonite Bottlers Ltd</h2>
+                <p class="text-body-sm text-light-on-surface-muted">Moshi / Dar Depot · Contact: Grace Lyimo</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">Outstanding</span>
+            </header>
+            <div class="grid grid-cols-2 gap-md">
+              <div><p class="text-body-sm text-light-on-surface-muted">Phone</p><p class="font-mono text-mono-sm">+255 713 884 112</p></div>
+              <div><p class="text-body-sm text-light-on-surface-muted">Outstanding balance</p><p class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 910,000</p></div>
+            </div>
+            <footer class="flex justify-end gap-sm pt-md border-t border-light-outline-variant">
+              <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).showModal()" class="px-md py-sm rounded-sm border border-light-outline-variant text-label-md hover:bg-light-surface-muted">Edit supplier</button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+            <header class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Coca-Cola Kwanza Ltd</h2>
+                <p class="text-body-sm text-light-on-surface-muted">Mikocheni Industrial Area · Contact: Peter Mollel</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Settled</span>
+            </header>
+            <div class="grid grid-cols-2 gap-md">
+              <div><p class="text-body-sm text-light-on-surface-muted">Phone</p><p class="font-mono text-mono-sm">+255 784 220 905</p></div>
+              <div><p class="text-body-sm text-light-on-surface-muted">Outstanding balance</p><p class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 0</p></div>
+            </div>
+            <footer class="flex justify-end gap-sm pt-md border-t border-light-outline-variant">
+              <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).showModal()" class="px-md py-sm rounded-sm border border-light-outline-variant text-label-md hover:bg-light-surface-muted">Edit supplier</button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+            <header class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">MeTL Group Distribution</h2>
+                <p class="text-body-sm text-light-on-surface-muted">Vingunguti, Dar es Salaam · Contact: Yusuf Rashid</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Settled</span>
+            </header>
+            <div class="grid grid-cols-2 gap-md">
+              <div><p class="text-body-sm text-light-on-surface-muted">Phone</p><p class="font-mono text-mono-sm">+255 767 441 008</p></div>
+              <div><p class="text-body-sm text-light-on-surface-muted">Outstanding balance</p><p class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 0</p></div>
+            </div>
+            <footer class="flex justify-end gap-sm pt-md border-t border-light-outline-variant">
+              <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).showModal()" class="px-md py-sm rounded-sm border border-light-outline-variant text-label-md hover:bg-light-surface-muted">Edit supplier</button>
+            </footer>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Supplier Dialog -->
+  <dialog id="supplier-dialog" class="m-auto w-full max-w-md bg-light-surface-card border border-light-outline-variant rounded-xl shadow-xl p-0">
+    <header class="p-xl border-b border-light-outline-variant flex items-center justify-between">
+      <h2 class="font-headline text-headline-sm text-light-on-surface">Add / Edit supplier</h2>
+      <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).close()" aria-label="Close dialog" class="w-8 h-8 rounded-sm inline-flex items-center justify-center text-light-on-surface-muted hover:bg-light-surface-muted"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </header>
+    <div class="p-xl flex flex-col gap-md">
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Supplier name</span><input type="text" placeholder="e.g. Bakhresa Food Products" class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Contact person</span><input type="text" placeholder="e.g. Salim Said" class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Phone number</span><input type="tel" placeholder="+255 7XX XXX XXX" class="rounded-sm border border-light-outline-variant px-md py-sm font-mono text-mono-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Address</span><input type="text" placeholder="Street, District, City" class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"></label>
+    </div>
+    <footer class="p-xl bg-light-surface border-t border-light-outline-variant flex justify-end gap-sm">
+      <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).close()" class="px-lg py-sm rounded-sm border border-light-outline-variant bg-light-surface-card text-label-lg">Cancel</button>
+      <button type="button" onclick="document.getElementById(&#39;supplier-dialog&#39;).close()" class="px-lg py-sm rounded-sm bg-primary text-on-primary text-label-lg">Save supplier</button>
+    </footer>
+  </dialog>
+
+  <script>
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const sidebar = document.getElementById('app-sidebar');
+    if (toggleBtn && sidebar) {
+      toggleBtn.addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('xl:w-[72px]');
+        sidebar.classList.toggle('xl:w-60', !collapsed);
+        sidebar.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('xl:hidden', collapsed));
+      });
+    }
+  </script>
+
+
+</body></html>

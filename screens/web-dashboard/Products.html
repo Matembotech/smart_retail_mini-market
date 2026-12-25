@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Smart Retail Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5004c1ff52454209===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B2D5B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D7E2FF',
+        'on-primary-container': '#001B3F',
+        'primary-tint': '#ECF0FF',
+        'secondary': '#14B8A6',
+        'on-secondary': '#00201C',
+        'secondary-container': '#B4FFF1',
+        'on-secondary-container': '#003731',
+        'secondary-text': '#006B5F',
+        'accent': '#F97316',
+        'on-accent': '#341100',
+        'accent-container': '#FFEDE6',
+        'on-accent-container': '#783200',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#E6F7ED',
+        'on-success-container': '#005320',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000A',
+        'neutral-container': '#F1F0F5',
+        'on-neutral-container': '#44474F',
+        'light-surface': '#F7F9FC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-muted': '#EEF0FB',
+        'light-on-surface': '#181C23',
+        'light-on-surface-muted': '#5B5E67',
+        'light-outline': '#747780',
+        'light-outline-variant': '#E0E2EC',
+        'dark-surface': '#0F172A',
+        'dark-surface-card': '#1E293B',
+        'dark-surface-muted': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-muted': '#9FACBF',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+    <!-- Fixed Left Sidebar -->
+    <aside id="app-sidebar" class="min-h-screen w-[72px] xl:w-60 shrink-0 bg-primary text-on-primary flex flex-col justify-between">
+      <div>
+        <div class="h-16 px-md xl:px-lg flex items-center justify-between border-b border-on-primary/10">
+          <a href="../dashboard-overview/DashboardOverview.html" class="flex items-center gap-sm rounded-sm">
+            <span class="w-9 h-9 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span></span>
+            <span class="sidebar-label hidden xl:inline font-headline text-title-md text-on-primary whitespace-nowrap">Smart Retail</span>
+          </a>
+          <button id="sidebar-toggle" type="button" aria-label="Toggle sidebar" class="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span></button>
+        </div>
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="../dashboard-overview/DashboardOverview.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span><span class="sidebar-label hidden xl:inline">Dashboard</span></a>
+          <a href="../sales/Sales.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span><span class="sidebar-label hidden xl:inline">Sales</span></a>
+          <a href="../products/Products.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-sm bg-on-primary/15 text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span><span class="sidebar-label hidden xl:inline">Products</span></a>
+          <a href="../inventory/Inventory.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">warehouse</span><span class="sidebar-label hidden xl:inline">Inventory</span></a>
+          <a href="../purchases/Purchases.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">shopping_cart</span><span class="sidebar-label hidden xl:inline">Purchases</span></a>
+          <a href="../suppliers/Suppliers.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">local_shipping</span><span class="sidebar-label hidden xl:inline">Suppliers</span></a>
+          <a href="../employees/Employees.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span><span class="sidebar-label hidden xl:inline">Employees</span></a>
+          <a href="../permissions/Permissions.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">admin_panel_settings</span><span class="sidebar-label hidden xl:inline">Permissions</span></a>
+          <a href="../expenses/Expenses.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span><span class="sidebar-label hidden xl:inline">Expenses</span></a>
+          <a href="../reports/Reports.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">assessment</span><span class="sidebar-label hidden xl:inline">Reports</span></a>
+          <a href="../sync-conflicts/SyncConflicts.html" class="flex items-center justify-between gap-sm px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">sync</span><span class="sidebar-label hidden xl:inline">Sync</span></span><span class="sidebar-label hidden xl:inline-flex items-center justify-center px-sm py-xs rounded-full bg-accent text-on-accent font-mono text-mono-sm">2</span></a>
+          <a href="../audit-log/AuditLog.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">history</span><span class="sidebar-label hidden xl:inline">Audit Log</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span><span class="sidebar-label hidden xl:inline">Settings</span></a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-on-primary/10">
+        <div class="flex items-center gap-md">
+          <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-headline text-title-sm shrink-0">JM</div>
+          <div class="sidebar-label hidden xl:block min-w-0">
+            <p class="text-title-sm text-on-primary truncate">Kariakoo Mini Mart</p>
+            <p class="text-body-sm text-on-primary/70 truncate">Juma Mkwawa · Owner</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-card border-b border-light-outline-variant px-lg flex items-center justify-between gap-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs text-body-sm text-light-on-surface-muted">
+          <span>Smart Retail</span><span aria-hidden="true">/</span>
+          <h1 class="font-headline text-title-md text-light-on-surface">Products</h1>
+        </nav>
+        <div class="flex items-center gap-md">
+          <div class="relative hidden md:block w-64">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Global search" placeholder="Search products, sales, staff..." class="w-full pl-2xl pr-md py-xs rounded-sm border border-light-outline-variant bg-light-surface text-body-sm">
+          </div>
+          <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface p-xs">
+            <button type="button" class="px-sm py-xs rounded-full bg-primary text-on-primary text-label-sm">EN</button>
+            <button type="button" class="px-sm py-xs rounded-full text-light-on-surface-muted text-label-sm">SW</button>
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-sm text-light-on-surface-muted hover:bg-light-surface-muted">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent text-on-accent font-mono text-mono-sm flex items-center justify-center">3</span>
+          </button>
+          <button type="button" aria-label="Owner profile menu" class="inline-flex items-center gap-sm pl-xs pr-sm py-xs rounded-sm hover:bg-light-surface-muted">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-headline text-label-md flex items-center justify-center">JM</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1200px] mx-auto p-page-margin flex flex-col gap-lg">
+        <!-- Filter & View Toggle Bar -->
+        <section class="bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-sm">
+            <input type="search" aria-label="Search products" placeholder="Search by name or barcode..." class="w-64 px-md py-xs rounded-sm border border-light-outline-variant bg-light-surface text-body-sm">
+            <button type="button" aria-pressed="true" class="px-md py-xs rounded-full bg-primary text-on-primary text-label-md">All (42)</button>
+            <button type="button" aria-pressed="false" class="px-md py-xs rounded-full border border-light-outline-variant bg-light-surface-card text-light-on-surface-muted text-label-md hover:bg-light-surface-muted">Beverages</button>
+            <button type="button" aria-pressed="false" class="px-md py-xs rounded-full border border-light-outline-variant bg-light-surface-card text-light-on-surface-muted text-label-md hover:bg-light-surface-muted">Dry goods</button>
+            <button type="button" aria-pressed="false" class="px-md py-xs rounded-full border border-light-outline-variant bg-light-surface-card text-light-on-surface-muted text-label-md hover:bg-light-surface-muted">Dairy &amp; oils</button>
+          </div>
+          <div class="flex items-center gap-sm">
+            <div class="inline-flex rounded-sm border border-light-outline-variant bg-light-surface p-xs" role="group" aria-label="View mode">
+              <button id="btn-grid-view" type="button" onclick="toggleView(&#39;grid&#39;)" aria-pressed="true" title="Card grid view" class="px-sm py-xs rounded-sm bg-light-surface-card text-primary shadow-sm text-label-md inline-flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+                <span>Grid</span>
+              </button>
+              <button id="btn-table-view" type="button" onclick="toggleView(&#39;table&#39;)" aria-pressed="false" title="Table view" class="px-sm py-xs rounded-sm text-light-on-surface-muted text-label-md inline-flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
+                <span>Table</span>
+              </button>
+            </div>
+            <button type="button" onclick="document.getElementById(&#39;add-product-dialog&#39;).showModal()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-xs px-lg py-sm rounded-sm bg-primary text-on-primary text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add product</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Card Grid View -->
+        <section id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">local_drink</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Coca-Cola 500ml</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">11 left</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Beverages · Barcode 622103450012</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 1,500</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">bakery_dining</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Azam Wheat Flour 1kg</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">4 left</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Dry goods · Barcode 620100991234</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 2,800</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">water_drop</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Kilimanjaro Water 1.5L</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-error-container text-on-error-container text-label-sm">Out of stock</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Beverages · Barcode 620400112233</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 1,200</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">oil_barrel</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Korie Cooking Oil 1L</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">6 left</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Dairy &amp; oils · Barcode 620550339911</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 6,500</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">grocery</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Kilombero Sugar 1kg</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-success-container text-on-success-container text-label-sm">48 in stock</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Dry goods · Barcode 620771234560</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 3,400</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+            <div class="h-32 rounded-md bg-light-surface border border-light-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">bolt</span>
+            </div>
+            <div>
+              <div class="flex items-start justify-between gap-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Mo Energy Drink 500ml</h2>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-success-container text-on-success-container text-label-sm">36 in stock</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-muted">Beverages · Barcode 620998877661</p>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">TZS 2,000</span>
+              <button type="button" class="text-label-md text-primary hover:underline">Edit</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Table View (hidden by default) -->
+        <section id="products-table" hidden class="bg-light-surface-card border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-md text-label-md text-light-on-surface-muted">Product</th>
+                  <th scope="col" class="px-lg py-md text-label-md text-light-on-surface-muted">Category</th>
+                  <th scope="col" class="px-lg py-md text-label-md text-light-on-surface-muted">Barcode</th>
+                  <th scope="col" class="px-lg py-md text-label-md text-light-on-surface-muted text-right">Selling price</th>
+                  <th scope="col" class="px-lg py-md text-label-md text-light-on-surface-muted">Stock</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface">
+                  <td class="px-lg py-md text-body-md">Coca-Cola 500ml</td>
+                  <td class="px-lg py-md text-body-md text-light-on-surface-muted">Beverages</td>
+                  <td class="px-lg py-md font-mono text-mono-sm">622103450012</td>
+                  <td class="px-lg py-md font-mono text-mono-md text-right tabular-nums">TZS 1,500</td>
+                  <td class="px-lg py-md"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">11 left</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface">
+                  <td class="px-lg py-md text-body-md">Azam Wheat Flour 1kg</td>
+                  <td class="px-lg py-md text-body-md text-light-on-surface-muted">Dry goods</td>
+                  <td class="px-lg py-md font-mono text-mono-sm">620100991234</td>
+                  <td class="px-lg py-md font-mono text-mono-md text-right tabular-nums">TZS 2,800</td>
+                  <td class="px-lg py-md"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">4 left</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Product Dialog -->
+  <dialog id="add-product-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="m-auto w-full max-w-lg bg-light-surface-card border border-light-outline-variant rounded-xl shadow-xl p-0">
+    <header class="p-xl border-b border-light-outline-variant flex items-center justify-between">
+      <h2 class="font-headline text-headline-sm text-light-on-surface">Add product</h2>
+      <button type="button" onclick="document.getElementById(&#39;add-product-dialog&#39;).close()" aria-label="Close dialog" class="w-8 h-8 rounded-sm inline-flex items-center justify-center text-light-on-surface-muted hover:bg-light-surface-muted"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </header>
+    <form class="p-xl grid grid-cols-1 sm:grid-cols-2 gap-md">
+      <label class="sm:col-span-2 flex flex-col gap-xs"><span class="text-label-md">Product name</span><input type="text" placeholder="e.g. Tanga Fresh Milk 500ml" class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Category</span><select class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"><option>Beverages</option><option>Dry goods</option><option>Dairy &amp; oils</option></select></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Unit</span><input type="text" placeholder="Bottle / Bag / Crate" class="rounded-sm border border-light-outline-variant px-md py-sm text-body-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Cost price (TZS)</span><input type="number" placeholder="1800" class="rounded-sm border border-light-outline-variant px-md py-sm font-mono text-mono-md"></label>
+      <label class="flex flex-col gap-xs"><span class="text-label-md">Selling price (TZS)</span><input type="number" placeholder="2200" class="rounded-sm border border-light-outline-variant px-md py-sm font-mono text-mono-md"></label>
+      <label class="sm:col-span-2 flex flex-col gap-xs"><span class="text-label-md">Barcode</span><input type="text" placeholder="Scan or enter barcode" class="rounded-sm border border-light-outline-variant px-md py-sm font-mono text-mono-md"></label>
+    </form>
+    <footer class="p-xl bg-light-surface border-t border-light-outline-variant flex justify-end gap-sm">
+      <button type="button" onclick="document.getElementById(&#39;add-product-dialog&#39;).close()" class="px-lg py-sm rounded-sm border border-light-outline-variant bg-light-surface-card text-label-lg">Cancel</button>
+      <button type="button" onclick="document.getElementById(&#39;add-product-dialog&#39;).close()" class="px-lg py-sm rounded-sm bg-primary text-on-primary text-label-lg">Save product</button>
+    </footer>
+  </dialog>
+
+  <script>
+    function toggleView(mode) {
+      const grid = document.getElementById('products-grid');
+      const table = document.getElementById('products-table');
+      grid.hidden = mode !== 'grid';
+      table.hidden = mode !== 'table';
+    }
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const sidebar = document.getElementById('app-sidebar');
+    if (toggleBtn && sidebar) {
+      toggleBtn.addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('xl:w-[72px]');
+        sidebar.classList.toggle('xl:w-60', !collapsed);
+        sidebar.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('xl:hidden', collapsed));
+      });
+    }
+  </script>
+
+
+</body></html>

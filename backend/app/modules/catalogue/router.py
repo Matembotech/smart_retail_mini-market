@@ -1,0 +1,445 @@
+"""Catalogue routes: categories, units, products, conversions, barcodes (SDD §8, §10.2)."""
+
+import uuid
+
+from fastapi import APIRouter, Depends, Header, Query, status
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_settings
+from app.db.session import get_db
+from app.modules.catalogue import service
+from app.modules.catalogue.schemas import (
+    BarcodeAssignRequest,
+    BarcodeResolutionResponse,
+    BarcodeResponse,
+    BarcodeUpdateRequest,
+    CategoryCreateRequest,
+    CategoryResponse,
+    CategoryUpdateRequest,
+    ProductCreateRequest,
+    ProductDetailResponse,
+    ProductResponse,
+    ProductUpdateRequest,
+    UnitConversionCreateRequest,
+    UnitConversionResponse,
+    UnitConversionUpdateRequest,
+    UnitCreateRequest,
+    UnitResponse,
+    UnitUpdateRequest,
+)
+from app.modules.identity.dependencies import (
+    AuthContext,
+    require_any_permission,
+    require_permission,
+    verify_reauth_token,
+)
+from app.modules.identity.models import PermissionCode
+
+router = APIRouter()
+
+_manage_catalogue = require_permission(PermissionCode.MANAGE_PRODUCTS_PRICES)
+_view_catalogue = require_any_permission(
+    PermissionCode.VIEW_PRODUCTS,
+    PermissionCode.MANAGE_PRODUCTS_PRICES,
+    PermissionCode.PROCESS_POS_SALES,
+)
+
+_REAUTH_HEADER_DESCRIPTION = (
+    "Required for sensitive changes (prices or conversion factors). Obtain it from "
+    "`POST /api/v1/auth/reauthenticate` with your password."
+)
+
+
+# --------------------------------------------------------------------------- #
+# Categories
+# --------------------------------------------------------------------------- #
+@router.get(
+    "/categories",
+    response_model=list[CategoryResponse],
+    tags=["Catalogue"],
+    summary="List product categories",
+)
+def list_categories_endpoint(
+    include_inactive: bool = Query(default=False),
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> list[CategoryResponse]:
+    return [
+        CategoryResponse.model_validate(category)
+        for category in service.list_categories(db, include_inactive=include_inactive)
+    ]
+
+
+@router.post(
+    "/categories",
+    response_model=CategoryResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catalogue"],
+    summary="Create a product category",
+)
+def create_category_endpoint(
+    payload: CategoryCreateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> CategoryResponse:
+    category = service.create_category(db, actor_id=auth.user.id, payload=payload)
+    return CategoryResponse.model_validate(category)
+
+
+@router.get(
+    "/categories/{category_id}",
+    response_model=CategoryResponse,
+    tags=["Catalogue"],
+    summary="Get a product category",
+)
+def get_category_endpoint(
+    category_id: uuid.UUID,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> CategoryResponse:
+    category = service.get_category_or_404(db, category_id)
+    return CategoryResponse.model_validate(category)
+
+
+@router.patch(
+    "/categories/{category_id}",
+    response_model=CategoryResponse,
+    tags=["Catalogue"],
+    summary="Update or deactivate a product category",
+)
+def update_category_endpoint(
+    category_id: uuid.UUID,
+    payload: CategoryUpdateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> CategoryResponse:
+    category = service.update_category(
+        db, actor_id=auth.user.id, category_id=category_id, payload=payload
+    )
+    return CategoryResponse.model_validate(category)
+
+
+# --------------------------------------------------------------------------- #
+# Units
+# --------------------------------------------------------------------------- #
+@router.get(
+    "/units",
+    response_model=list[UnitResponse],
+    tags=["Catalogue"],
+    summary="List units of measure",
+)
+def list_units_endpoint(
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> list[UnitResponse]:
+    return [UnitResponse.model_validate(unit) for unit in service.list_units(db)]
+
+
+@router.post(
+    "/units",
+    response_model=UnitResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catalogue"],
+    summary="Create a unit of measure",
+)
+def create_unit_endpoint(
+    payload: UnitCreateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> UnitResponse:
+    unit = service.create_unit(db, actor_id=auth.user.id, payload=payload)
+    return UnitResponse.model_validate(unit)
+
+
+@router.get(
+    "/units/{unit_id}",
+    response_model=UnitResponse,
+    tags=["Catalogue"],
+    summary="Get a unit of measure",
+)
+def get_unit_endpoint(
+    unit_id: uuid.UUID,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> UnitResponse:
+    unit = service.get_unit_or_404(db, unit_id)
+    return UnitResponse.model_validate(unit)
+
+
+@router.patch(
+    "/units/{unit_id}",
+    response_model=UnitResponse,
+    tags=["Catalogue"],
+    summary="Update a unit of measure",
+)
+def update_unit_endpoint(
+    unit_id: uuid.UUID,
+    payload: UnitUpdateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> UnitResponse:
+    unit = service.update_unit(db, actor_id=auth.user.id, unit_id=unit_id, payload=payload)
+    return UnitResponse.model_validate(unit)
+
+
+# --------------------------------------------------------------------------- #
+# Products
+# --------------------------------------------------------------------------- #
+@router.get(
+    "/products",
+    response_model=list[ProductResponse],
+    tags=["Catalogue"],
+    summary="List and filter products",
+)
+def list_products_endpoint(
+    category_id: uuid.UUID | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=150),
+    is_active: bool | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> list[ProductResponse]:
+    products = service.list_products(
+        db,
+        category_id=category_id,
+        search=search,
+        is_active=is_active,
+        limit=limit,
+        offset=offset,
+    )
+    return [ProductResponse.model_validate(product) for product in products]
+
+
+@router.post(
+    "/products",
+    response_model=ProductDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catalogue"],
+    summary="Create a product with its base unit and pricing",
+    description=(
+        "Creates the product and automatically configures the base-unit conversion "
+        "(`factor_to_base = 1`) as the default sale unit."
+    ),
+)
+def create_product_endpoint(
+    payload: ProductCreateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> ProductDetailResponse:
+    product = service.create_product(db, actor_id=auth.user.id, payload=payload)
+    return ProductDetailResponse.model_validate(product)
+
+
+@router.get(
+    "/products/{product_id}",
+    response_model=ProductDetailResponse,
+    tags=["Catalogue"],
+    summary="Get product details with unit conversions and barcodes",
+)
+def get_product_endpoint(
+    product_id: uuid.UUID,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> ProductDetailResponse:
+    product = service.get_product_or_404(db, product_id)
+    return ProductDetailResponse.model_validate(product)
+
+
+@router.patch(
+    "/products/{product_id}",
+    response_model=ProductDetailResponse,
+    tags=["Catalogue"],
+    summary="Update product details or deactivate a product",
+    description=(
+        "Changing `cost_price` or `base_selling_price` requires a valid `X-Reauth-Token` "
+        "header from `POST /api/v1/auth/reauthenticate`."
+    ),
+)
+def update_product_endpoint(
+    product_id: uuid.UUID,
+    payload: ProductUpdateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    x_reauth_token: str | None = Header(
+        default=None, alias="X-Reauth-Token", description=_REAUTH_HEADER_DESCRIPTION
+    ),
+) -> ProductDetailResponse:
+    price_fields = {"cost_price", "base_selling_price"}
+    if payload.model_fields_set & price_fields:
+        verify_reauth_token(x_reauth_token, auth=auth, settings=settings)
+    product = service.update_product(
+        db, actor_id=auth.user.id, product_id=product_id, payload=payload
+    )
+    return ProductDetailResponse.model_validate(product)
+
+
+# --------------------------------------------------------------------------- #
+# Product unit conversions
+# --------------------------------------------------------------------------- #
+@router.get(
+    "/products/{product_id}/unit-conversions",
+    response_model=list[UnitConversionResponse],
+    tags=["Catalogue"],
+    summary="List a product's unit conversions",
+)
+def list_unit_conversions_endpoint(
+    product_id: uuid.UUID,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> list[UnitConversionResponse]:
+    return [
+        UnitConversionResponse.model_validate(conversion)
+        for conversion in service.list_unit_conversions(db, product_id=product_id)
+    ]
+
+
+@router.post(
+    "/products/{product_id}/unit-conversions",
+    response_model=UnitConversionResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catalogue"],
+    summary="Add a unit conversion (e.g. 1 carton = 24 pieces)",
+    description=(
+        "Providing an explicit pack `selling_price` is a price change and requires a valid "
+        "`X-Reauth-Token` header from `POST /api/v1/auth/reauthenticate`."
+    ),
+)
+def create_unit_conversion_endpoint(
+    product_id: uuid.UUID,
+    payload: UnitConversionCreateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    x_reauth_token: str | None = Header(
+        default=None, alias="X-Reauth-Token", description=_REAUTH_HEADER_DESCRIPTION
+    ),
+) -> UnitConversionResponse:
+    if payload.selling_price is not None:
+        verify_reauth_token(x_reauth_token, auth=auth, settings=settings)
+    conversion = service.create_unit_conversion(
+        db, actor_id=auth.user.id, product_id=product_id, payload=payload
+    )
+    return UnitConversionResponse.model_validate(conversion)
+
+
+@router.patch(
+    "/products/{product_id}/unit-conversions/{conversion_id}",
+    response_model=UnitConversionResponse,
+    tags=["Catalogue"],
+    summary="Update a unit conversion factor, pack price or default sale unit",
+    description=(
+        "Changing `factor_to_base` or `selling_price` requires a valid `X-Reauth-Token` "
+        "header from `POST /api/v1/auth/reauthenticate`."
+    ),
+)
+def update_unit_conversion_endpoint(
+    product_id: uuid.UUID,
+    conversion_id: uuid.UUID,
+    payload: UnitConversionUpdateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    x_reauth_token: str | None = Header(
+        default=None, alias="X-Reauth-Token", description=_REAUTH_HEADER_DESCRIPTION
+    ),
+) -> UnitConversionResponse:
+    if payload.model_fields_set & {"factor_to_base", "selling_price"}:
+        verify_reauth_token(x_reauth_token, auth=auth, settings=settings)
+    conversion = service.update_unit_conversion(
+        db,
+        actor_id=auth.user.id,
+        product_id=product_id,
+        conversion_id=conversion_id,
+        payload=payload,
+    )
+    return UnitConversionResponse.model_validate(conversion)
+
+
+# --------------------------------------------------------------------------- #
+# Product barcodes
+# --------------------------------------------------------------------------- #
+@router.get(
+    "/products/{product_id}/barcodes",
+    response_model=list[BarcodeResponse],
+    tags=["Catalogue"],
+    summary="List barcodes assigned to a product",
+)
+def list_barcodes_endpoint(
+    product_id: uuid.UUID,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> list[BarcodeResponse]:
+    return [
+        BarcodeResponse.model_validate(barcode)
+        for barcode in service.list_barcodes(db, product_id=product_id)
+    ]
+
+
+@router.post(
+    "/products/{product_id}/barcodes",
+    response_model=BarcodeResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Catalogue"],
+    summary="Assign an existing barcode or generate an internal Code 128 barcode",
+    description=(
+        "Leave `barcode_value` empty to generate a unique internal 12-digit Code 128 "
+        "barcode value. Provide `barcode_value` to assign a manufacturer barcode "
+        "(EAN-13, UPC, etc.). Optionally set `unit_id` to map a pack-level label to a "
+        "configured conversion unit."
+    ),
+)
+def assign_barcode_endpoint(
+    product_id: uuid.UUID,
+    payload: BarcodeAssignRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> BarcodeResponse:
+    barcode = service.assign_barcode(
+        db, actor_id=auth.user.id, product_id=product_id, payload=payload
+    )
+    return BarcodeResponse.model_validate(barcode)
+
+
+@router.patch(
+    "/products/{product_id}/barcodes/{barcode_id}",
+    response_model=BarcodeResponse,
+    tags=["Catalogue"],
+    summary="Activate or deactivate a product barcode label",
+)
+def update_barcode_endpoint(
+    product_id: uuid.UUID,
+    barcode_id: uuid.UUID,
+    payload: BarcodeUpdateRequest,
+    auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+) -> BarcodeResponse:
+    barcode = service.update_barcode(
+        db,
+        actor_id=auth.user.id,
+        product_id=product_id,
+        barcode_id=barcode_id,
+        payload=payload,
+    )
+    return BarcodeResponse.model_validate(barcode)
+
+
+@router.get(
+    "/barcodes/{barcode_value}",
+    response_model=BarcodeResolutionResponse,
+    tags=["Catalogue"],
+    summary="Resolve a scanned barcode to product and selling unit",
+)
+@router.get(
+    "/barcodes/{barcode_value}/resolve",
+    response_model=BarcodeResolutionResponse,
+    tags=["Catalogue"],
+    summary="Resolve a scanned barcode to product and selling unit (SDD v2.2 path)",
+)
+def resolve_barcode_endpoint(
+    barcode_value: str,
+    _auth: AuthContext = Depends(_view_catalogue),
+    db: Session = Depends(get_db),
+) -> BarcodeResolutionResponse:
+    return service.resolve_barcode(db, barcode_value=barcode_value)

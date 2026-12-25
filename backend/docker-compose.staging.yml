@@ -1,0 +1,19 @@
+# Staging compose override (uses cloud PostgreSQL from .env.staging):
+# docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up --build -d
+services:
+  api:
+    env_file:
+      - .env.staging
+    environment:
+      APP_ENV: staging
+      DEBUG: "false"
+      DB_ECHO: "false"
+    # Do not bind-mount local source code in staging.
+    volumes: !reset []
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-2}"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M

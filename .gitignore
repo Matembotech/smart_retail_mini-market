@@ -1,0 +1,38 @@
+# Smart Retail Management — Repository Root
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# Environments & Secrets (never commit real secrets)
+.env
+.env.*
+!.env.example
+!.env.staging.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker / Local Data
+postgres_data/
+*.log
+
+# Generated exports / PDFs
+*.pdf
+tmp/
