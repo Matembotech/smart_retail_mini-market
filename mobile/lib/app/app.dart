@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/design/app_theme.dart';
 import '../features/auth/application/permission_providers.dart';
+import '../features/notifications/application/notification_providers.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 
@@ -24,6 +25,7 @@ class _SmartRetailAppState extends ConsumerState<SmartRetailApp> {
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
         ref.read(permissionControllerProvider.notifier).refresh(force: false);
+        ref.read(notificationControllerProvider.notifier).refresh(force: false);
       },
     );
   }

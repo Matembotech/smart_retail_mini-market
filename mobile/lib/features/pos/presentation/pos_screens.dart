@@ -9,10 +9,13 @@ import '../../../core/design/app_typography.dart';
 import '../../../core/storage/offline_queue_repository.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../../core/utils/money_formatter.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/product_image_thumbnail.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/application/permission_providers.dart';
 import '../../employee/presentation/employee_navigation.dart';
 import '../../employee/presentation/employee_state_screens.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../application/pos_controller.dart';
 import '../data/pos_models.dart';
 import 'barcode_scanner_screen.dart';
@@ -84,6 +87,26 @@ class _PosCheckoutScreenState extends ConsumerState<PosCheckoutScreen> {
                         .refresh(force: true),
                     icon: const Icon(Symbols.refresh),
                   ),
+                const NotificationBellButton(),
+                IconButton(
+                  tooltip: 'Sales history',
+                  onPressed: () => context.go(AppRoutes.salesHistory),
+                  icon: const Icon(Symbols.history),
+                ),
+                IconButton(
+                  tooltip: 'Sync status',
+                  onPressed: () => context.go(AppRoutes.syncStatus),
+                  style: IconButton.styleFrom(
+                    backgroundColor: scheme.surfaceContainerLowest,
+                    foregroundColor: scheme.primary,
+                  ),
+                  icon: const Icon(Symbols.cloud_sync),
+                ),
+                IconButton(
+                  tooltip: 'Sales history',
+                  onPressed: () => context.go(AppRoutes.salesHistory),
+                  icon: const Icon(Symbols.history),
+                ),
                 IconButton(
                   tooltip: 'Sync status',
                   onPressed: () => context.go(AppRoutes.syncStatus),
@@ -128,87 +151,87 @@ class _PosCheckoutScreenState extends ConsumerState<PosCheckoutScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                SizedBox(
-                  width: 176,
-                  height: 176,
-                  child: OutlinedButton(
-                    onPressed: pos.isLoading ? null : _scanBarcode,
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(width: 2, color: scheme.secondary),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                    ),
-                    child: pos.isLoading
-                        ? const CircularProgressIndicator()
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Symbols.qr_code_scanner,
-                                size: 48,
-                                color: scheme.primary,
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              const Text(
-                                'Scan Product',
-                                style: AppTypography.titleMedium,
-                              ),
-                              Text(
-                                '(Barcode)',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                      SizedBox(
+                        width: 176,
+                        height: 176,
+                        child: OutlinedButton(
+                          onPressed: pos.isLoading ? null : _scanBarcode,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(width: 2, color: scheme.secondary),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                            ),
+                          ),
+                          child: pos.isLoading
+                              ? const CircularProgressIndicator()
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Symbols.qr_code_scanner,
+                                      size: 48,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    const Text(
+                                      'Scan Product',
+                                      style: AppTypography.titleMedium,
+                                    ),
+                                    Text(
+                                      '(Barcode)',
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                        ),
+                      ),
+                      if (_showUnknownBarcode) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: scheme.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  pos.error ?? 'Barcode not found. Search product manually.',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    color: scheme.onTertiaryContainer,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    context.go(AppRoutes.productSearch),
+                                child: const Text('Search'),
                               ),
                             ],
                           ),
-                  ),
-                ),
-                if (_showUnknownBarcode) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: scheme.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            pos.error ??
-                                'Barcode not found. Search product manually.',
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: scheme.onTertiaryContainer,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go(AppRoutes.productSearch),
-                          child: const Text('Search'),
                         ),
                       ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'or',
-                  style: AppTypography.labelMedium.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    onPressed: () => context.go(AppRoutes.productSearch),
-                    icon: const Icon(Symbols.search),
-                    label: const Text('Search Product'),
-                  ),
-                ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        'or',
+                        style: AppTypography.labelMedium.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.go(AppRoutes.productSearch),
+                          icon: const Icon(Symbols.search),
+                          label: const Text('Search Product'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -352,10 +375,9 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                         final product = products[index];
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundColor: scheme.surfaceContainerLow,
-                            foregroundColor: scheme.primary,
-                            child: const Icon(Symbols.inventory_2),
+                          leading: ProductImageThumbnail(
+                            imageUrl: product.imageUrl,
+                            size: 48,
                           ),
                           title: Text(product.name),
                           subtitle: Text(
@@ -455,7 +477,8 @@ class CurrentSaleScreen extends ConsumerWidget {
                   : () async {
                       final amountController = TextEditingController();
                       final reasonController = TextEditingController();
-                      final values = await showDialog<Map<String, String>>(
+                      final passwordController = TextEditingController();
+                      final values = await showDialog<Map<String, dynamic>>(
                         context: context,
                         builder: (dialogContext) => AlertDialog(
                           title: const Text('Apply discount'),
@@ -476,6 +499,12 @@ class CurrentSaleScreen extends ConsumerWidget {
                                   labelText: 'Reason',
                                 ),
                               ),
+                              const SizedBox(height: AppSpacing.sm),
+                              AppTextField(
+                                controller: passwordController,
+                                label: 'Your password (required)',
+                                obscureText: true,
+                              ),
                             ],
                           ),
                           actions: [
@@ -487,6 +516,7 @@ class CurrentSaleScreen extends ConsumerWidget {
                               onPressed: () => Navigator.pop(dialogContext, {
                                 'amount': amountController.text,
                                 'reason': reasonController.text,
+                                'password': passwordController.text,
                               }),
                               child: const Text('Apply'),
                             ),
@@ -500,11 +530,29 @@ class CurrentSaleScreen extends ConsumerWidget {
                           ) ??
                           0;
                       if (amount <= 0) return;
+                      final password = (values['password'] as String? ?? '')
+                          .trim();
+                      if (password.isEmpty) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Enter your password to authorize the price change.',
+                              ),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                      final reauthToken = await ref
+                          .read(authControllerProvider.notifier)
+                          .reauthenticate(password);
                       final success = await ref
                           .read(posControllerProvider.notifier)
                           .applyDiscount(
                             amount,
                             reason: values['reason']?.trim(),
+                            reauthToken: reauthToken,
                           );
                       if (context.mounted && !success) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -681,6 +729,8 @@ class _CartRow extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
+          ProductImageThumbnail(imageUrl: item.productImageUrl, size: 48),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

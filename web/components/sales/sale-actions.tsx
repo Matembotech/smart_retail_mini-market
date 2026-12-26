@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 
 import { saleSensitiveAction, type SaleActionState } from "@/lib/actions/sales";
 import { formatMoney } from "@/lib/format";
+import { useToast } from "@/components/toast";
 
 type Payment = { id: string; method: string; status: string; amount: string };
 type Sale = { id: string; sale_number: string; status: string; payments: Payment[] };
@@ -30,7 +31,19 @@ function SensitiveForm({
   sale: Sale;
   onDone: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(saleSensitiveAction, initialState);
+  const [state, formAction, pending] = useActionState(
+    async (_prev: SaleActionState, formData: FormData) => {
+      const result = await saleSensitiveAction(_prev, formData);
+      if (result.status === "done") {
+        toast(result.message, "success");
+      } else if (result.status === "error") {
+        toast(result.message, "error");
+      }
+      return result;
+    },
+    initialState,
+  );
+  const { toast } = useToast();
 
   useEffect(() => {
     if (state.status === "done") onDone();

@@ -99,6 +99,7 @@ export type Product = {
   base_unit: UnitRef;
   cost_price: string;
   base_selling_price: string;
+  image_url: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;

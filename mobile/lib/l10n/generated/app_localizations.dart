@@ -241,6 +241,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Please sign in again.'**
   String get errorUnauthorized;
+
+  /// No description provided for @salesHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales History'**
+  String get salesHistoryTitle;
+
+  /// No description provided for @salesHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get salesHistoryEmpty;
+
+  /// No description provided for @salesHistoryEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed sales will appear here.'**
+  String get salesHistoryEmptyHint;
 }
 
 class _AppLocalizationsDelegate

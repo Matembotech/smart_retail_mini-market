@@ -126,6 +126,14 @@ class SaleItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     sale: Mapped[Sale] = relationship(back_populates="items")
     product = relationship("Product")
+
+    @property
+    def product_image_url(self) -> str | None:
+        product = self.__dict__.get("product")
+        if product is None:
+            return None
+        return getattr(product, "image_url", None)
+    product = relationship("Product")
     unit = relationship("Unit")
 
 

@@ -31,6 +31,7 @@ abstract final class AppRoutes {
   static const String paymentConfirmation = '/pos/payment';
   static const String receipt = '/pos/receipt';
   static const String syncStatus = '/pos/sync';
+  static const String salesHistory = '/pos/history';
 
   // Employee dynamic permission-gated area
   static const String employeeProducts = '/employee/products';
@@ -43,4 +44,5 @@ abstract final class AppRoutes {
       '/employee/purchases/$purchaseId';
   static const String noPermissions = '/employee/no-permissions';
   static const String accessDenied = '/access-denied';
+  static const String notifications = '/notifications';
 }

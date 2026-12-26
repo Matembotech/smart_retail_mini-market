@@ -51,6 +51,41 @@ def list_notifications_endpoint(
     )
 
 
+@router.post(
+    "/notifications/read-all",
+    tags=["Notifications"],
+    summary="Mark all visible notifications as read",
+)
+def mark_all_notifications_read_endpoint(
+    auth: AuthContext = Depends(get_auth_context),
+    db: Session = Depends(get_db),
+) -> dict[str, int | str]:
+    updated = service.mark_all_notifications_read(
+        db, actor_id=auth.user.id, is_owner=auth.is_owner
+    )
+    return {"message": "Notifications marked as read.", "updated": updated}
+
+
+@router.post(
+    "/notifications/{notification_id}/read",
+    response_model=NotificationResponse,
+    tags=["Notifications"],
+    summary="Mark a single notification as read",
+)
+def mark_notification_read_endpoint(
+    notification_id: uuid.UUID,
+    auth: AuthContext = Depends(get_auth_context),
+    db: Session = Depends(get_db),
+) -> NotificationResponse:
+    notification = service.mark_notification_read(
+        db,
+        actor_id=auth.user.id,
+        is_owner=auth.is_owner,
+        notification_id=notification_id,
+    )
+    return NotificationResponse.model_validate(notification)
+
+
 @router.get(
     "/notifications/{notification_id}",
     response_model=NotificationResponse,

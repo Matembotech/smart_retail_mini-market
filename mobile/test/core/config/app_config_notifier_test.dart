@@ -13,13 +13,21 @@ void main() {
     });
 
     test('fromValues uses provided API_BASE_URL', () {
-      final config = AppConfig.fromValues(apiBaseUrl: 'http://test.local/api/v1');
+      final config = AppConfig.fromValues(
+        apiBaseUrl: 'http://test.local/api/v1',
+      );
       expect(config.apiBaseUrl, 'http://test.local/api/v1');
     });
 
     test('normalizeBaseUrl trims trailing slashes', () {
-      expect(AppConfig.normalizeBaseUrl('http://test.local:8000/'), 'http://test.local:8000');
-      expect(AppConfig.normalizeBaseUrl('http://test.local:8000///'), 'http://test.local:8000');
+      expect(
+        AppConfig.normalizeBaseUrl('http://test.local:8000/'),
+        'http://test.local:8000',
+      );
+      expect(
+        AppConfig.normalizeBaseUrl('http://test.local:8000///'),
+        'http://test.local:8000',
+      );
     });
 
     test('normalizeBaseUrl returns default for empty string', () {

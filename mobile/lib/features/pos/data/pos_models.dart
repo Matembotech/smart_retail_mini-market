@@ -29,6 +29,7 @@ class PosProduct {
     required this.baseUnitSymbol,
     required this.baseSellingPrice,
     required this.isActive,
+    this.imageUrl,
   });
 
   final String id;
@@ -39,6 +40,7 @@ class PosProduct {
   final String baseUnitSymbol;
   final double baseSellingPrice;
   final bool isActive;
+  final String? imageUrl;
 
   factory PosProduct.fromJson(Map<String, dynamic> json) {
     final category = json['category'] is Map
@@ -47,6 +49,7 @@ class PosProduct {
     final baseUnit = json['base_unit'] is Map
         ? Map<String, dynamic>.from(json['base_unit'] as Map)
         : const <String, dynamic>{};
+    final rawImageUrl = json['image_url']?.toString().trim();
     return PosProduct(
       id: json['id'].toString(),
       name: json['name'].toString(),
@@ -56,6 +59,7 @@ class PosProduct {
       baseUnitSymbol: baseUnit['symbol']?.toString() ?? '',
       baseSellingPrice: _money(json['base_selling_price']),
       isActive: json['is_active'] as bool? ?? true,
+      imageUrl: rawImageUrl == null || rawImageUrl.isEmpty ? null : rawImageUrl,
     );
   }
 
@@ -67,6 +71,7 @@ class PosProduct {
     'base_unit_id': baseUnitId,
     'base_unit': {'symbol': baseUnitSymbol},
     'base_selling_price': baseSellingPrice.toStringAsFixed(2),
+    'image_url': imageUrl,
     'is_active': isActive,
   };
 
@@ -122,6 +127,7 @@ class PosSaleItem {
     required this.quantity,
     required this.unitPrice,
     required this.lineTotal,
+    this.productImageUrl,
   });
 
   final String id;
@@ -132,17 +138,24 @@ class PosSaleItem {
   final double quantity;
   final double unitPrice;
   final double lineTotal;
+  final String? productImageUrl;
 
-  factory PosSaleItem.fromJson(Map<String, dynamic> json) => PosSaleItem(
-    id: json['id'].toString(),
-    productId: json['product_id'].toString(),
-    productName: json['product_name_snapshot'].toString(),
-    unitId: json['unit_id'].toString(),
-    unitSymbol: json['unit_symbol_snapshot'].toString(),
-    quantity: double.tryParse(json['quantity'].toString()) ?? 0,
-    unitPrice: double.tryParse(json['unit_price'].toString()) ?? 0,
-    lineTotal: double.tryParse(json['line_total'].toString()) ?? 0,
-  );
+  factory PosSaleItem.fromJson(Map<String, dynamic> json) {
+    final rawImageUrl = json['product_image_url']?.toString().trim();
+    return PosSaleItem(
+      id: json['id'].toString(),
+      productId: json['product_id'].toString(),
+      productName: json['product_name_snapshot'].toString(),
+      unitId: json['unit_id'].toString(),
+      unitSymbol: json['unit_symbol_snapshot'].toString(),
+      quantity: double.tryParse(json['quantity'].toString()) ?? 0,
+      unitPrice: double.tryParse(json['unit_price'].toString()) ?? 0,
+      lineTotal: double.tryParse(json['line_total'].toString()) ?? 0,
+      productImageUrl: rawImageUrl == null || rawImageUrl.isEmpty
+          ? null
+          : rawImageUrl,
+    );
+  }
 }
 
 @immutable
@@ -191,6 +204,7 @@ class PosSale {
     required this.amountDue,
     required this.items,
     required this.payments,
+    this.createdAt,
   });
 
   final String id;
@@ -204,6 +218,7 @@ class PosSale {
   final double amountDue;
   final List<PosSaleItem> items;
   final List<PosPayment> payments;
+  final DateTime? createdAt;
 
   int get itemCount =>
       items.fold<int>(0, (total, item) => total + item.quantity.ceil());
@@ -238,6 +253,9 @@ class PosSale {
       amountDue: double.tryParse(json['amount_due'].toString()) ?? 0,
       items: List.unmodifiable(items),
       payments: List.unmodifiable(payments),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString())
+          : null,
     );
   }
 }

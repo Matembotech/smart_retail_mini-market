@@ -2,12 +2,12 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, Header, Query, status
+from fastapi import APIRouter, Depends, File, Header, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
-from app.modules.catalogue import service
+from app.modules.catalogue import cloudinary_service, service
 from app.modules.catalogue.schemas import (
     BarcodeAssignRequest,
     BarcodeResolutionResponse,
@@ -30,6 +30,7 @@ from app.modules.catalogue.schemas import (
 from app.modules.identity.dependencies import (
     AuthContext,
     require_any_permission,
+    require_owner,
     require_permission,
     verify_reauth_token,
 )
@@ -119,6 +120,23 @@ def update_category_endpoint(
     return CategoryResponse.model_validate(category)
 
 
+@router.delete(
+    "/categories/{category_id}",
+    tags=["Catalogue"],
+    summary="Permanently delete an unused product category (owner only)",
+)
+def delete_category_endpoint(
+    category_id: uuid.UUID,
+    reason: str | None = Query(default=None, max_length=255),
+    auth: AuthContext = Depends(require_owner),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    service.delete_category(
+        db, actor_id=auth.user.id, category_id=category_id, reason=reason
+    )
+    return {"message": "Category deleted.", "category_id": str(category_id)}
+
+
 # --------------------------------------------------------------------------- #
 # Units
 # --------------------------------------------------------------------------- #
@@ -195,6 +213,7 @@ def list_products_endpoint(
     category_id: uuid.UUID | None = Query(default=None),
     search: str | None = Query(default=None, max_length=150),
     is_active: bool | None = Query(default=None),
+    include_inactive: bool = Query(default=False),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     _auth: AuthContext = Depends(_view_catalogue),
@@ -205,6 +224,7 @@ def list_products_endpoint(
         category_id=category_id,
         search=search,
         is_active=is_active,
+        include_inactive=include_inactive,
         limit=limit,
         offset=offset,
     )
@@ -273,6 +293,83 @@ def update_product_endpoint(
         db, actor_id=auth.user.id, product_id=product_id, payload=payload
     )
     return ProductDetailResponse.model_validate(product)
+
+
+@router.post(
+    "/products/{product_id}/image",
+    response_model=ProductDetailResponse,
+    tags=["Catalogue"],
+    summary="Upload or replace a product image via Cloudinary",
+)
+async def upload_product_image_endpoint(
+    product_id: uuid.UUID,
+    file: UploadFile = File(...),
+    _auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ProductDetailResponse:
+    product = service.get_product_or_404(db, product_id)
+    content = await file.read()
+    uploaded = cloudinary_service.upload_product_image(
+        content=content,
+        content_type=file.content_type,
+        product_id=product.id,
+        settings=settings,
+    )
+    old_public_id = product.image_public_id
+    product.image_url = uploaded.url
+    product.image_public_id = uploaded.public_id
+    db.commit()
+    db.refresh(product)
+    if old_public_id and old_public_id != uploaded.public_id:
+        cloudinary_service.delete_product_image(public_id=old_public_id, settings=settings)
+    return ProductDetailResponse.model_validate(service.get_product_or_404(db, product_id))
+
+
+@router.delete(
+    "/products/{product_id}/image",
+    response_model=ProductDetailResponse,
+    tags=["Catalogue"],
+    summary="Remove a product image from Cloudinary and database",
+)
+def delete_product_image_endpoint(
+    product_id: uuid.UUID,
+    _auth: AuthContext = Depends(_manage_catalogue),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ProductDetailResponse:
+    product = service.get_product_or_404(db, product_id)
+    old_public_id = product.image_public_id
+    product.image_url = None
+    product.image_public_id = None
+    db.commit()
+    db.refresh(product)
+    cloudinary_service.delete_product_image(public_id=old_public_id, settings=settings)
+    return ProductDetailResponse.model_validate(service.get_product_or_404(db, product_id))
+
+
+@router.delete(
+    "/products/{product_id}",
+    tags=["Catalogue"],
+    summary="Permanently delete a product (owner only)",
+    description=(
+        "Removes the product and its unit conversions/barcodes (and Cloudinary image "
+        "if present). Products referenced by existing sales, purchase orders, or stock "
+        "movements return 409 CONFLICT and should be deactivated via PATCH instead."
+    ),
+)
+def delete_product_endpoint(
+    product_id: uuid.UUID,
+    reason: str | None = Query(default=None, max_length=255),
+    auth: AuthContext = Depends(require_owner),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict[str, str]:
+    old_public_id = service.delete_product(
+        db, actor_id=auth.user.id, product_id=product_id, reason=reason
+    )
+    cloudinary_service.delete_product_image(public_id=old_public_id, settings=settings)
+    return {"message": "Product deleted.", "product_id": str(product_id)}
 
 
 # --------------------------------------------------------------------------- #

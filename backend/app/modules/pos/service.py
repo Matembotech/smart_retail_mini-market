@@ -65,7 +65,7 @@ def generate_sale_number(db: Session) -> str:
 def _sale_query():
     return select(Sale).options(
         selectinload(Sale.employee),
-        selectinload(Sale.items),
+        selectinload(Sale.items).selectinload(SaleItem.product),
         selectinload(Sale.payments),
         selectinload(Sale.corrections),
     )

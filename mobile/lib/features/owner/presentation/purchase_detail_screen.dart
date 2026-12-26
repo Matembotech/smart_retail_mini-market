@@ -244,8 +244,9 @@ class _PurchaseDetailScreenState extends ConsumerState<PurchaseDetailScreen> {
 
   Widget _buildContent(Purchase purchase) {
     final scheme = Theme.of(context).colorScheme;
-    final canReceive =
-        ref.watch(permissionControllerProvider).canReceivePurchases;
+    final canReceive = ref
+        .watch(permissionControllerProvider)
+        .canReceivePurchases;
     final receivable = purchase.items
         .where((item) => item.remainingValue > 0)
         .toList(growable: false);

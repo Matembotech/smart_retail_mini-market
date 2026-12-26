@@ -65,7 +65,7 @@ class AppConfig {
     String timezone = 'Africa/Dar_es_Salaam',
   }) {
     return AppConfig(
-      apiBaseUrl: apiBaseUrl != null ? apiBaseUrl : defaultApiBaseUrl,
+      apiBaseUrl: normalizeBaseUrl(apiBaseUrl ?? defaultApiBaseUrl),
       environment: environment.trim().isEmpty
           ? 'development'
           : environment.trim(),

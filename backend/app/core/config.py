@@ -95,6 +95,12 @@ class Settings(BaseSettings):
     # Optional cache / future worker hooks (SDD §6.6)
     redis_url: str | None = None
 
+    # Cloudinary product image storage (secrets loaded from .env only)
+    cloudinary_cloud_name: str | None = None
+    cloudinary_api_key: str | None = None
+    cloudinary_api_secret: str | None = None
+    cloudinary_folder: str = "smart-retail/products"
+
     @field_validator("database_url", mode="after")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:

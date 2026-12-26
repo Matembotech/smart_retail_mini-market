@@ -156,9 +156,11 @@ class PosRepository {
     double? amount,
     double? percent,
     String? reason,
+    Map<String, String>? headers,
   }) async {
     final data = await _apiClient.post<Map<String, dynamic>>(
       ApiEndpoints.saleDiscount(saleId),
+      headers: headers,
       data: {
         'discount_amount': ?amount?.toStringAsFixed(2),
         'discount_percent': ?percent?.toString(),

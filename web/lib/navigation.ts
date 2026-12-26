@@ -21,7 +21,7 @@ export const navItems: NavItem[] = [
   { label: "Permissions", href: "/permissions", icon: "admin_panel_settings" },
   { label: "Expenses", href: "/expenses", icon: "receipt_long" },
   { label: "Reports", href: "/reports", icon: "assessment" },
-  { label: "Sync", href: "/sync", icon: "sync", badge: "2" },
+  { label: "Sync", href: "/sync", icon: "sync" },
   { label: "Audit Log", href: "/audit-log", icon: "history" },
   { label: "Notifications", href: "/notifications", icon: "notifications" },
   { label: "Settings", href: "/settings", icon: "settings" },

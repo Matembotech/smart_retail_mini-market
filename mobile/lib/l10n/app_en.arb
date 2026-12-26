@@ -36,5 +36,8 @@
   "errorUnexpected": "Something went wrong. Please try again.",
   "errorNetwork": "Cannot reach the server. Check your connection and try again.",
   "errorTimeout": "The request timed out. Please try again.",
-  "errorUnauthorized": "Your session has expired. Please sign in again."
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "salesHistoryTitle": "Sales History",
+  "salesHistoryEmpty": "No sales yet",
+  "salesHistoryEmptyHint": "Completed sales will appear here."
 }

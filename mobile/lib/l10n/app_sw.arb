@@ -30,5 +30,8 @@
   "errorUnexpected": "Hitilafu imetokea. Tafadhali jaribu tena.",
   "errorNetwork": "Imeshindikana kufikia seva. Angalia mtandao na ujaribu tena.",
   "errorTimeout": "Ombi limechelewa. Tafadhali jaribu tena.",
-  "errorUnauthorized": "Kipindi chako kimeisha. Tafadhali ingia tena."
+  "errorUnauthorized": "Kipindi chako kimeisha. Tafadhali ingia tena.",
+  "salesHistoryTitle": "Historia ya Mauzo",
+  "salesHistoryEmpty": "Hakuna mauzo yaliyopita",
+  "salesHistoryEmptyHint": "Mauzo yaliyokamilisha yatakuwa hapa."
 }

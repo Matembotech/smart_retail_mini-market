@@ -135,12 +135,9 @@ def login_endpoint(
 ) -> AuthTokenResponse:
     _prevent_credential_caching(response)
     client_host = request.client.host if request.client else "unknown"
-    rate_key = f"{client_host}:{payload.identifier.strip().lower()}"
+    rate_key = f"ratelimit:login:{client_host}:{payload.identifier.strip().lower()}"
 
-    login_rate_limiter.max_attempts = settings.login_rate_limit_max_attempts
-    login_rate_limiter.window_seconds = settings.login_rate_limit_window_seconds
-
-    if not login_rate_limiter.is_allowed(rate_key):
+    if not login_rate_limiter.is_allowed(rate_key, settings):
         raise AppError(
             ErrorCode.RATE_LIMITED,
             "Too many failed login attempts. Please wait and try again.",
@@ -157,10 +154,10 @@ def login_endpoint(
         )
     except AppError as exc:
         if exc.code == ErrorCode.UNAUTHORIZED:
-            login_rate_limiter.record_failure(rate_key)
+            login_rate_limiter.record_failure(rate_key, settings)
         raise
 
-    login_rate_limiter.reset(rate_key)
+    login_rate_limiter.reset(rate_key, settings)
     return tokens
 
 

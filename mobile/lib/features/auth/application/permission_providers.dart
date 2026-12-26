@@ -48,7 +48,8 @@ class PermissionState {
 
   bool get isAuthenticated => userId != null && userId!.isNotEmpty;
   bool get isLoading => status == PermissionSyncStatus.loading;
-  bool get hasNoPermissions => isAuthenticated && !isOwner && permissions.isEmpty;
+  bool get hasNoPermissions =>
+      isAuthenticated && !isOwner && permissions.isEmpty;
 
   bool hasPermission(PermissionCode code) {
     if (!isAuthenticated) return false;

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useCallback, useRef, useState } from "react";
+
+import { useToast } from "./toast";
 
 /** Shared result shape for every dialog action. */
 export type FormState = { status: "idle" | "error" | "done"; message?: string };
@@ -110,35 +112,28 @@ function DialogForm({
   fields,
   submitLabel,
   onClose,
+  onSuccess,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   hidden: Record<string, string>;
   fields: DialogField[];
   submitLabel: string;
   onClose: () => void;
+  onSuccess?: (message: string) => void;
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const { toast } = useToast();
+
+  const handleDone = useCallback(() => {
+    if (state.message) {
+      toast(state.message, "success");
+      onSuccess?.(state.message);
+    }
+  }, [state.message, toast, onSuccess]);
 
   if (state.status === "done") {
-    return (
-      <div className="flex flex-col gap-lg p-xl">
-        <p className="flex items-start gap-sm rounded-sm bg-success-container px-md py-sm font-body text-body-md text-on-success-container">
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            check_circle
-          </span>
-          {state.message ?? "Saved."}
-        </p>
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center rounded-sm bg-primary px-lg py-sm font-label text-label-lg text-on-primary hover:bg-primary/90"
-          >
-            Done
-          </button>
-        </div>
-      </div>
-    );
+    handleDone();
+    return null;
   }
 
   return (
@@ -189,6 +184,7 @@ export function ActionDialog({
   hidden = {},
   fields,
   submitLabel = "Save",
+  onSuccess,
 }: {
   title: string;
   triggerLabel: string;
@@ -197,9 +193,11 @@ export function ActionDialog({
   hidden?: Record<string, string>;
   fields: DialogField[];
   submitLabel?: string;
+  onSuccess?: (message: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [instance, setInstance] = useState(0);
+  const { toast } = useToast();
 
   function open() {
     setInstance((value) => value + 1);
@@ -247,6 +245,7 @@ export function ActionDialog({
           fields={fields}
           submitLabel={submitLabel}
           onClose={close}
+          onSuccess={onSuccess}
         />
       </dialog>
     </>

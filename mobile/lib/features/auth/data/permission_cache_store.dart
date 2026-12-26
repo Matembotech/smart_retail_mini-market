@@ -58,9 +58,10 @@ class PermissionCacheStore {
   Future<CachedPermissions?> load(String userId) async {
     if (userId.trim().isEmpty) return null;
     try {
-      final row = await (_database.select(
-        _database.appSettings,
-      )..where((table) => table.key.equals(_keyForUser(userId)))).getSingleOrNull();
+      final row =
+          await (_database.select(_database.appSettings)
+                ..where((table) => table.key.equals(_keyForUser(userId))))
+              .getSingleOrNull();
       if (row == null || row.value.isEmpty) return null;
 
       final decoded = jsonDecode(row.value);

@@ -2,9 +2,16 @@ import { redirect } from "next/navigation";
 
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
+import { ToastProvider } from "@/components/toast";
 import { ApiError, apiFetch, getAccessToken } from "@/lib/api";
+import { cachedApiFetch } from "@/lib/cached-api";
 import type { UserSummary } from "@/lib/api-types";
 import { logoutAction } from "@/lib/actions/auth";
+
+type Monitoring = {
+  sync_conflicts?: number;
+  pending_notifications?: number;
+};
 
 /**
  * Shared shell for every owner-dashboard page: session guard, fixed sidebar,
@@ -23,8 +30,18 @@ export default async function DashboardLayout({
   if (!(await getAccessToken())) redirect("/login");
 
   let user: UserSummary;
+  let syncConflicts = 0;
+  let unreadNotifications = 0;
   try {
-    user = await apiFetch<UserSummary>("/me");
+    [user, syncConflicts, unreadNotifications] = await Promise.all([
+      cachedApiFetch<UserSummary>("/me"),
+      apiFetch<{ sync_conflicts?: number }>("/monitoring/operations").then(
+        (m) => m.sync_conflicts ?? 0,
+      ),
+      apiFetch<{ unread_count?: number }>("/notifications?limit=1").then(
+        (n) => n.unread_count ?? 0,
+      ),
+    ]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
     if (error instanceof ApiError && error.code === "PASSWORD_CHANGE_REQUIRED") {
@@ -64,11 +81,11 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen flex bg-light-surface">
-      <Sidebar user={user} />
+      <Sidebar user={user} syncConflicts={syncConflicts} unreadNotifications={unreadNotifications} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar user={user} />
+        <TopBar user={user} unreadNotifications={unreadNotifications} />
         <main className="flex-1 w-full max-w-[1200px] mx-auto p-page-margin flex flex-col gap-xl">
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </main>
       </div>
     </div>

@@ -172,8 +172,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                               ),
                               style: _lowStockOnly
                                   ? OutlinedButton.styleFrom(
-                                      backgroundColor:
-                                          scheme.tertiaryContainer,
+                                      backgroundColor: scheme.tertiaryContainer,
                                       foregroundColor:
                                           scheme.onTertiaryContainer,
                                     )
@@ -197,16 +196,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                             return const AppEmptyView(
                               icon: Symbols.warehouse,
                               title: 'No stock yet',
-                              message:
-                                  'Stock appears here after products are received or adjusted.',
+                              message: 'Stock appears here after products are received or adjusted.',
                             );
                           }
                           if (items.isEmpty) {
                             return const AppEmptyView(
                               icon: Symbols.search_off,
                               title: 'No matching products',
-                              message:
-                                  'Try another search or clear the low-stock filter.',
+                              message: 'Try another search or clear the low-stock filter.',
                             );
                           }
                           return RefreshIndicator(

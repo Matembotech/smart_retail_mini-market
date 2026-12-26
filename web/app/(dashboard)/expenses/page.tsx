@@ -23,6 +23,34 @@ type ExpenseSummary = {
   by_category?: { category_id: string; category_name: string; expense_count: number; total_amount: string }[];
 };
 
+function exportToCSV(data: any[], filename: string) {
+  if (data.length === 0) return;
+  const headers = Object.keys(data[0]);
+  const csv = [
+    headers.join(","),
+    ...data.map((row) =>
+      headers
+        .map((h) => {
+          const val = row[h];
+          const str = String(val ?? "");
+          return str.includes(",") || str.includes('"') || str.includes("\n")
+            ? `"${str.replace(/"/g, '""')}"`
+            : str;
+        })
+        .join(","),
+    ),
+  ].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", filename);
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export default async function ExpensesPage() {
   const [expenseData, summary, categories] = await Promise.all([
     apiFetch<{ items: Expense[]; total: number }>("/expenses?limit=50"),
@@ -63,46 +91,71 @@ export default async function ExpensesPage() {
 
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
         <header className="flex flex-wrap items-center justify-between gap-md px-lg py-md border-b border-light-outline-variant">
-          <h1 className="font-headline text-headline-sm text-light-on-surface mr-auto">Recent expenses</h1>
-          <ActionDialog
-            title="Add expense"
-            triggerLabel="Add expense"
-            action={createExpenseAction}
-            submitLabel="Save expense"
-            fields={[
-              {
-                kind: "select",
-                name: "category_id",
-                label: "Category",
-                required: true,
-                options: categories.map((category) => ({
-                  value: category.id,
-                  label: category.name,
-                })),
-              },
-              {
-                name: "amount",
-                label: "Amount (TZS) *",
-                type: "number",
-                required: true,
-                min: "0",
-                step: "0.01",
-              },
-              { kind: "textarea", name: "description", label: "Description *", required: true },
-              { name: "spent_at", label: "Date", type: "date" },
-            ]}
-          />
-          <ActionDialog
-            title="Add expense category"
-            triggerLabel="Add category"
-            triggerClass="inline-flex items-center gap-xs rounded-sm border border-light-outline-variant px-lg py-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-muted"
-            action={createExpenseCategoryAction}
-            submitLabel="Create category"
-            fields={[
-              { name: "name", label: "Category name *", required: true },
-              { kind: "textarea", name: "description", label: "Description" },
-            ]}
-          />
+          <div>
+            <h1 className="font-headline text-headline-sm text-light-on-surface mr-auto">Recent expenses</h1>
+          </div>
+          <div className="flex items-center gap-sm">
+            <button
+              type="button"
+              onClick={() =>
+                exportToCSV(
+                  expenses.map((expense) => ({
+                    Date: expense.spent_at,
+                    Category: expense.category_name,
+                    Description: expense.description ?? "—",
+                    "Recorded by": expense.recorded_by_name ?? "—",
+                    "Amount (TZS)": expense.amount,
+                  })),
+                  "expenses.csv",
+                )
+              }
+              className="inline-flex items-center gap-xs rounded-sm border border-light-outline-variant bg-light-surface px-md py-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-muted"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                download
+              </span>
+              Export CSV
+            </button>
+            <ActionDialog
+              title="Add expense"
+              triggerLabel="Add expense"
+              action={createExpenseAction}
+              submitLabel="Save expense"
+              fields={[
+                {
+                  kind: "select",
+                  name: "category_id",
+                  label: "Category",
+                  required: true,
+                  options: categories.map((category) => ({
+                    value: category.id,
+                    label: category.name,
+                  })),
+                },
+                {
+                  name: "amount",
+                  label: "Amount (TZS) *",
+                  type: "number",
+                  required: true,
+                  min: "0",
+                  step: "0.01",
+                },
+                { kind: "textarea", name: "description", label: "Description *", required: true },
+                { name: "spent_at", label: "Date", type: "date" },
+              ]}
+            />
+            <ActionDialog
+              title="Add expense category"
+              triggerLabel="Add category"
+              triggerClass="inline-flex items-center gap-xs rounded-sm border border-light-outline-variant px-lg py-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-muted"
+              action={createExpenseCategoryAction}
+              submitLabel="Create category"
+              fields={[
+                { name: "name", label: "Category name *", required: true },
+                { kind: "textarea", name: "description", label: "Description" },
+              ]}
+            />
+          </div>
         </header>
         {expenses.length === 0 ? (
           <div className="p-xl flex flex-col items-center gap-sm text-center">

@@ -89,7 +89,9 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final canReceive = ref.watch(permissionControllerProvider).canReceivePurchases;
+    final canReceive = ref
+        .watch(permissionControllerProvider)
+        .canReceivePurchases;
     final purchases = _purchases.value ?? const <Purchase>[];
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -156,8 +158,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                             return const AppEmptyView(
                               icon: Symbols.shopping_cart,
                               title: 'No purchase orders yet',
-                              message:
-                                  'Create a purchase order for a supplier, then receive the goods to update stock.',
+                              message: 'Create a purchase order for a supplier, then receive the goods to update stock.',
                             );
                           }
                           return RefreshIndicator(

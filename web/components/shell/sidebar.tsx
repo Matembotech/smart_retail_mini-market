@@ -12,9 +12,23 @@ import { navItems, SHOP_NAME } from "@/lib/navigation";
  * Fixed left navigation: 240px on xl screens, collapsing to a 72px icon rail.
  * Mirrors the Stitch reference sidebar (screens/web-dashboard).
  */
-export function Sidebar({ user }: { user: UserSummary }) {
+export function Sidebar({
+  user,
+  syncConflicts = 0,
+  unreadNotifications = 0,
+}: {
+  user: UserSummary;
+  syncConflicts?: number;
+  unreadNotifications?: number;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [navTarget, setNavTarget] = useState<{ from: string; to: string } | null>(
+    null,
+  );
+  // Automatically clear the pending state as soon as Next.js updates pathname.
+  const pendingHref =
+    navTarget && navTarget.from === pathname ? navTarget.to : null;
 
   const labelClass = collapsed ? "hidden" : "hidden xl:inline";
   const roleLabel = user.is_owner ? "Owner" : user.role.replace(/_/g, " ");
@@ -70,16 +84,33 @@ export function Sidebar({ user }: { user: UserSummary }) {
 
         <nav aria-label="Primary navigation" className="p-sm flex flex-col gap-xs">
           {navItems.map((item) => {
-            const active =
+            const isCurrent =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isPending = pendingHref === item.href && !isCurrent;
+            const active = isCurrent || isPending;
+            // Dynamic badges: Sync conflicts and unread notifications.
+            const dynamicBadge =
+              item.href === "/sync"
+                ? syncConflicts > 0
+                  ? String(syncConflicts)
+                  : undefined
+                : item.href === "/notifications"
+                  ? unreadNotifications > 0
+                    ? String(unreadNotifications)
+                    : undefined
+                  : undefined;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                prefetch={true}
+                onClick={() => {
+                  if (!isCurrent) setNavTarget({ from: pathname, to: item.href });
+                }}
+                aria-current={isCurrent ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
-                className={`flex items-center rounded-sm px-md py-sm font-body text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
-                  item.badge
+                className={`flex items-center rounded-sm px-md py-sm font-body text-label-lg transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
+                  dynamicBadge || item.badge || isPending
                     ? "justify-between gap-sm"
                     : "gap-md"
                 } ${
@@ -97,11 +128,16 @@ export function Sidebar({ user }: { user: UserSummary }) {
                   </span>
                   <span className={labelClass}>{item.label}</span>
                 </span>
-                {item.badge ? (
+                {isPending ? (
+                  <span
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin shrink-0"
+                  />
+                ) : dynamicBadge || item.badge ? (
                   <span
                     className={`${collapsed ? "hidden" : "hidden xl:inline-flex"} items-center justify-center px-sm py-xs rounded-full bg-accent text-on-accent font-mono text-mono-sm`}
                   >
-                    {item.badge}
+                    {dynamicBadge || item.badge}
                   </span>
                 ) : null}
               </Link>

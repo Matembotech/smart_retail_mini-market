@@ -95,6 +95,8 @@ class Product(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     cost_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, server_default="0")
     base_selling_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    image_public_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
 
     category: Mapped[Category] = relationship()

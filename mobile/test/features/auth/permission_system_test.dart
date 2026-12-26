@@ -184,19 +184,22 @@ void main() {
       expect(firstAllowedEmployeeRoute(state), AppRoutes.employeeProducts);
     });
 
-    test('4. View inventory does not grant adjust_stock or receive_purchases', () {
-      final state = PermissionState(
-        userId: 'emp-inv',
-        isOwner: false,
-        permissions: const {PermissionCode.viewInventory},
-        status: PermissionSyncStatus.loaded,
-      );
+    test(
+      '4. View inventory does not grant adjust_stock or receive_purchases',
+      () {
+        final state = PermissionState(
+          userId: 'emp-inv',
+          isOwner: false,
+          permissions: const {PermissionCode.viewInventory},
+          status: PermissionSyncStatus.loaded,
+        );
 
-      expect(state.canAccessInventory, isTrue);
-      expect(state.canAdjustStock, isFalse);
-      expect(state.canReceivePurchases, isFalse);
-      expect(buildEmployeeNavItems(state).map((e) => e.id), ['inventory']);
-    });
+        expect(state.canAccessInventory, isTrue);
+        expect(state.canAdjustStock, isFalse);
+        expect(state.canReceivePurchases, isFalse);
+        expect(buildEmployeeNavItems(state).map((e) => e.id), ['inventory']);
+      },
+    );
 
     test('10. Employee with no permissions gets no nav items and NoPermissions route', () {
       const state = PermissionState(
@@ -238,109 +241,112 @@ void main() {
   });
 
   group('PermissionController sync & offline fallback', () {
-    test('5 & 6. Granting and revoking permissions updates state live', () async {
-      final kv = _InMemoryKeyValueStore();
-      var serverUser = _makeUser(
-        id: 'emp-live',
-        permissions: const [PermissionCode.processPosSales],
-      );
-      final fakeRepo = _FakeAuthRepository(onMe: () => serverUser);
+    test(
+      '5 & 6. Granting and revoking permissions updates state live',
+      () async {
+        final kv = _InMemoryKeyValueStore();
+        var serverUser = _makeUser(
+          id: 'emp-live',
+          permissions: const [PermissionCode.processPosSales],
+        );
+        final fakeRepo = _FakeAuthRepository(onMe: () => serverUser);
 
-      final container = ProviderContainer(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(database),
-          keyValueStoreProvider.overrideWithValue(kv),
-          authRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(database),
+            keyValueStoreProvider.overrideWithValue(kv),
+            authRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      // Seed active session.
-      await container
-          .read(authSessionStoreProvider)
-          .save(_makeSession(serverUser));
-      await container.read(authControllerProvider.future);
+        // Seed active session.
+        await container
+            .read(authSessionStoreProvider)
+            .save(_makeSession(serverUser));
+        await container.read(authControllerProvider.future);
 
-      // Trigger initial read.
-      var state = container.read(permissionControllerProvider);
-      expect(state.permissions, {PermissionCode.processPosSales});
+        // Trigger initial read.
+        var state = container.read(permissionControllerProvider);
+        expect(state.permissions, {PermissionCode.processPosSales});
 
-      // Scenario 5: Owner grants view_inventory + apply_discount on web.
-      serverUser = _makeUser(
-        id: 'emp-live',
-        permissions: const [
-          PermissionCode.processPosSales,
-          PermissionCode.viewInventory,
-          PermissionCode.applyDiscount,
-        ],
-      );
-      await container
-          .read(permissionControllerProvider.notifier)
-          .refresh(force: true);
-      state = container.read(permissionControllerProvider);
-      expect(state.canAccessPos, isTrue);
-      expect(state.canAccessInventory, isTrue);
-      expect(state.canApplyDiscount, isTrue);
+        // Scenario 5: Owner grants view_inventory + apply_discount on web.
+        serverUser = _makeUser(
+          id: 'emp-live',
+          permissions: const [
+            PermissionCode.processPosSales,
+            PermissionCode.viewInventory,
+            PermissionCode.applyDiscount,
+          ],
+        );
+        await container
+            .read(permissionControllerProvider.notifier)
+            .refresh(force: true);
+        state = container.read(permissionControllerProvider);
+        expect(state.canAccessPos, isTrue);
+        expect(state.canAccessInventory, isTrue);
+        expect(state.canApplyDiscount, isTrue);
 
-      // Scenario 6: Owner revokes process_pos_sales.
-      serverUser = _makeUser(
-        id: 'emp-live',
-        permissions: const [PermissionCode.viewInventory],
-      );
-      await container
-          .read(permissionControllerProvider.notifier)
-          .refresh(force: true);
-      state = container.read(permissionControllerProvider);
-      expect(state.canAccessPos, isFalse);
-      expect(state.canAccessInventory, isTrue);
-      expect(state.canApplyDiscount, isFalse);
-    });
+        // Scenario 6: Owner revokes process_pos_sales.
+        serverUser = _makeUser(
+          id: 'emp-live',
+          permissions: const [PermissionCode.viewInventory],
+        );
+        await container
+            .read(permissionControllerProvider.notifier)
+            .refresh(force: true);
+        state = container.read(permissionControllerProvider);
+        expect(state.canAccessPos, isFalse);
+        expect(state.canAccessInventory, isTrue);
+        expect(state.canApplyDiscount, isFalse);
+      },
+    );
 
-    test('8. Offline refresh falls back gracefully to cached Drift permissions', () async {
-      final kv = _InMemoryKeyValueStore();
-      final user = _makeUser(
-        id: 'emp-offline',
-        permissions: const [
+    test(
+      '8. Offline refresh falls back gracefully to cached Drift permissions',
+      () async {
+        final kv = _InMemoryKeyValueStore();
+        final user = _makeUser(
+          id: 'emp-offline',
+          permissions: const [
+            PermissionCode.processPosSales,
+            PermissionCode.viewProducts,
+          ],
+        );
+        await cacheStore.save(userId: user.id, permissions: user.permissions);
+
+        final fakeRepo = _FakeAuthRepository(
+          onMe: () => throw const ApiException(
+            code: ApiErrorCode.networkError,
+            message: 'No connection',
+          ),
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(database),
+            keyValueStoreProvider.overrideWithValue(kv),
+            authRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(authSessionStoreProvider).save(_makeSession(user));
+        await container.read(authControllerProvider.future);
+        container.read(permissionControllerProvider);
+
+        await container
+            .read(permissionControllerProvider.notifier)
+            .refresh(force: true);
+
+        final state = container.read(permissionControllerProvider);
+        expect(state.isFromCache, isTrue);
+        expect(state.status, PermissionSyncStatus.error);
+        expect(state.permissions, {
           PermissionCode.processPosSales,
           PermissionCode.viewProducts,
-        ],
-      );
-      await cacheStore.save(
-        userId: user.id,
-        permissions: user.permissions,
-      );
-
-      final fakeRepo = _FakeAuthRepository(
-        onMe: () => throw const ApiException(
-          code: ApiErrorCode.networkError,
-          message: 'No connection',
-        ),
-      );
-
-      final container = ProviderContainer(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(database),
-          keyValueStoreProvider.overrideWithValue(kv),
-          authRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      await container.read(authSessionStoreProvider).save(_makeSession(user));
-      await container.read(authControllerProvider.future);
-      container.read(permissionControllerProvider);
-
-      await container
-          .read(permissionControllerProvider.notifier)
-          .refresh(force: true);
-
-      final state = container.read(permissionControllerProvider);
-      expect(state.isFromCache, isTrue);
-      expect(state.status, PermissionSyncStatus.error);
-      expect(state.permissions, {
-        PermissionCode.processPosSales,
-        PermissionCode.viewProducts,
-      });
-    });
+        });
+      },
+    );
   });
 }

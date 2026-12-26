@@ -92,4 +92,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorUnauthorized =>
       'Your session has expired. Please sign in again.';
+
+  @override
+  String get salesHistoryTitle => 'Sales History';
+
+  @override
+  String get salesHistoryEmpty => 'No sales yet';
+
+  @override
+  String get salesHistoryEmptyHint => 'Completed sales will appear here.';
 }

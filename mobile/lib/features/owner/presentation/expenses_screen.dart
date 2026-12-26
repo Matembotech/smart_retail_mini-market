@@ -204,50 +204,50 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                             ],
                           ),
                         ],
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Recent expenses',
-                    style: AppTypography.titleLarge.copyWith(
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  if (data.expenses.isEmpty)
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Symbols.receipt_long,
-                              size: 32,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'No expenses yet',
-                              style: AppTypography.titleMedium.copyWith(
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Operating expenses recorded from the app or web appear here.',
-                              textAlign: TextAlign.center,
-                              style: AppTypography.bodyMedium.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          'Recent expenses',
+                          style: AppTypography.titleLarge.copyWith(
+                            color: scheme.onSurface,
+                          ),
                         ),
-                      ),
-                    )
-                  else
-                    for (final expense in data.expenses) ...[
-                      _ExpenseCard(expense: expense),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
+                        const SizedBox(height: AppSpacing.sm),
+                        if (data.expenses.isEmpty)
+                          Card(
+                            margin: EdgeInsets.zero,
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.xl),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Symbols.receipt_long,
+                                    size: 32,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text(
+                                    'No expenses yet',
+                                    style: AppTypography.titleMedium.copyWith(
+                                      color: scheme.onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    'Operating expenses recorded from the app or web appear here.',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else
+                          for (final expense in data.expenses) ...[
+                            _ExpenseCard(expense: expense),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                         const SizedBox(height: AppSpacing.xl),
                       ],
                     ),

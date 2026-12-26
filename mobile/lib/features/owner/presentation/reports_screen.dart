@@ -87,7 +87,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final canGenerate = ref.watch(permissionControllerProvider).canGenerateReports;
+    final canGenerate = ref
+        .watch(permissionControllerProvider)
+        .canGenerateReports;
     final reports = _reports.value ?? const <MonthlyReport>[];
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -149,8 +151,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             return const AppEmptyView(
                               icon: Symbols.assessment,
                               title: 'No reports yet',
-                              message:
-                                  'Generate a monthly report on demand here, or wait for the automatic month-end report.',
+                              message: 'Generate a monthly report on demand here, or wait for the automatic month-end report.',
                             );
                           }
                           return RefreshIndicator(

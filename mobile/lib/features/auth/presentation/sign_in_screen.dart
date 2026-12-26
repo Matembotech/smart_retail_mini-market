@@ -105,8 +105,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 textInputAction: TextInputAction.next,
                                 validator: (value) =>
                                     value == null || value.trim().isEmpty
-                                        ? 'Enter your username, email or phone'
-                                        : null,
+                                    ? 'Enter your username, email or phone'
+                                    : null,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               AppTextField(
@@ -117,8 +117,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 textInputAction: TextInputAction.done,
                                 validator: (value) =>
                                     value == null || value.isEmpty
-                                        ? 'Enter your password'
-                                        : null,
+                                    ? 'Enter your password'
+                                    : null,
                                 onFieldSubmitted: (_) => _signIn(),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -171,11 +171,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       final message = error is ApiException
           ? error.message
           : 'Sign-in failed. Check your details and try again.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
       if (error is ApiException &&
           (error.temporaryPasswordExpired ||
               error.code == ApiErrorCode.accountDisabled)) {

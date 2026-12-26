@@ -12,7 +12,13 @@ import { pageTitles } from "@/lib/navigation";
  * Sticky top bar: breadcrumb, global search, date-range filter, EN/SW toggle,
  * notifications and the owner profile menu (Stitch reference top bar).
  */
-export function TopBar({ user }: { user: UserSummary }) {
+export function TopBar({
+  user,
+  unreadNotifications = 0,
+}: {
+  user: UserSummary;
+  unreadNotifications?: number;
+}) {
   const pathname = usePathname();
   const [locale, setLocale] = useState<"en" | "sw">("en");
 
@@ -103,7 +109,7 @@ export function TopBar({ user }: { user: UserSummary }) {
 
         <button
           type="button"
-          aria-label="Notifications (3 unread)"
+          aria-label={`Notifications (${unreadNotifications} unread)`}
           title="Notifications"
           className="relative inline-flex items-center justify-center w-9 h-9 rounded-sm text-light-on-surface-muted hover:bg-light-surface-muted hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
@@ -113,9 +119,11 @@ export function TopBar({ user }: { user: UserSummary }) {
           >
             notifications
           </span>
-          <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent text-on-accent font-mono text-mono-sm flex items-center justify-center">
-            3
-          </span>
+          {unreadNotifications > 0 ? (
+            <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent text-on-accent font-mono text-mono-sm flex items-center justify-center">
+              {unreadNotifications > 99 ? "99+" : unreadNotifications}
+            </span>
+          ) : null}
         </button>
 
         <details className="relative">

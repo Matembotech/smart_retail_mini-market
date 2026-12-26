@@ -11,6 +11,7 @@ import '../../../core/widgets/feedback_views.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/application/permission_providers.dart';
 import '../../auth/domain/auth_models.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import 'employee_navigation.dart';
 
 /// Shows an unobtrusive banner when permissions are being served from the
@@ -36,7 +37,8 @@ class EmployeePermissionSyncBanner extends ConsumerWidget {
 
     if (permissions.status == PermissionSyncStatus.error ||
         permissions.isFromCache) {
-      final msg = permissions.errorMessage ??
+      final msg =
+          permissions.errorMessage ??
           'Offline mode: showing your last synced permissions.';
       return _BannerShell(
         icon: Symbols.cloud_off,
@@ -124,8 +126,7 @@ class PermissionGuard extends ConsumerWidget {
     if (!permissions.hasPermission(requiredPermission)) {
       return fallback ??
           AccessDeniedView(
-            message:
-                'You do not have permission to view this section. Ask the business owner if you need access.',
+            message: 'You do not have permission to view this section. Ask the business owner if you need access.',
           );
     }
     return child;
@@ -138,8 +139,7 @@ class AccessDeniedView extends ConsumerWidget {
   const AccessDeniedView({
     super.key,
     this.title = 'Access denied',
-    this.message =
-        'You do not have permission to access this screen. Contact your business owner if you need access.',
+    this.message = 'You do not have permission to access this screen. Contact your business owner if you need access.',
   });
 
   final String title;
@@ -222,6 +222,7 @@ class NoPermissionsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Smart Retail POS'),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             tooltip: 'Refresh permissions',
             onPressed: permissions.isLoading

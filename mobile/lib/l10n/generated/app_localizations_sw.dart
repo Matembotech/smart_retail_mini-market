@@ -92,4 +92,13 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get errorUnauthorized =>
       'Kipindi chako kimeisha. Tafadhali ingia tena.';
+
+  @override
+  String get salesHistoryTitle => 'Historia ya Mauzo';
+
+  @override
+  String get salesHistoryEmpty => 'Hakuna mauzo yaliyopita';
+
+  @override
+  String get salesHistoryEmptyHint => 'Mauzo yaliyokamilisha yatakuwa hapa.';
 }

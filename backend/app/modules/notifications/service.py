@@ -86,6 +86,131 @@ def create_notification(
     return notification
 
 
+def notify_user_in_app(
+    db: Session,
+    *,
+    recipient_user_id: uuid.UUID,
+    kind: str,
+    subject: str,
+    body: str,
+) -> Notification:
+    """Create an immediately delivered in-app notification for a specific user."""
+    now = utc_now()
+    notification = Notification(
+        channel=NotificationChannel.IN_APP.value,
+        kind=kind,
+        recipient_user_id=recipient_user_id,
+        recipient_email=None,
+        subject=subject[:255],
+        body=body,
+        status=NotificationStatus.SENT.value,
+        attempts=1,
+        max_attempts=1,
+        sent_at=now,
+    )
+    db.add(notification)
+    db.flush()
+    return notification
+
+
+def mark_notification_read(
+    db: Session,
+    *,
+    actor_id: uuid.UUID,
+    is_owner: bool,
+    notification_id: uuid.UUID,
+) -> Notification:
+    """Mark a single notification as read by its recipient (or owner)."""
+    notification = get_notification_or_404(db, notification_id)
+    if not is_owner and notification.recipient_user_id != actor_id:
+        raise AppError(
+            ErrorCode.PERMISSION_DENIED,
+            "You can only update your own notifications.",
+            status.HTTP_403_FORBIDDEN,
+        )
+    if notification.read_at is None:
+        notification.read_at = utc_now()
+        db.commit()
+        db.refresh(notification)
+    return notification
+
+
+def create_low_stock_alert(
+    db: Session,
+    *,
+    actor_id: uuid.UUID | None,
+    product_name: str,
+    current_qty: str,
+    reorder_level: str,
+) -> Notification:
+    """Create an in-app low-stock alert notification for the business owner."""
+    notification = Notification(
+        channel=NotificationChannel.IN_APP.value,
+        kind="inventory.low_stock",
+        recipient_user_id=actor_id,
+        recipient_email=None,
+        subject="Low stock alert",
+        body=(
+            f"Product '{product_name}' is below reorder level: "
+            f"on hand {current_qty}, reorder at {reorder_level}."
+        ),
+        status=NotificationStatus.SENT.value,
+        attempts=1,
+        max_attempts=1,
+        sent_at=utc_now(),
+    )
+    db.add(notification)
+    db.flush()
+    return notification
+
+
+def create_sync_conflict_alert(
+    db: Session,
+    *,
+    actor_id: uuid.UUID | None,
+    client_transaction_id: str,
+    conflict_reason: str,
+) -> Notification:
+    """Create an in-app sync conflict alert notification for the business owner."""
+    notification = Notification(
+        channel=NotificationChannel.IN_APP.value,
+        kind="sync.conflict",
+        recipient_user_id=actor_id,
+        recipient_email=None,
+        subject="Sync conflict detected",
+        body=(
+            f"Offline sale '{client_transaction_id}' could not be synced: "
+            f"{conflict_reason}. Please resolve in the sync queue."
+        ),
+        status=NotificationStatus.SENT.value,
+        attempts=1,
+        max_attempts=1,
+        sent_at=utc_now(),
+    )
+    db.add(notification)
+    db.flush()
+    return notification
+
+
+def mark_all_notifications_read(
+    db: Session,
+    *,
+    actor_id: uuid.UUID,
+    is_owner: bool,
+) -> int:
+    """Mark all unread notifications visible to the caller as read."""
+    now = utc_now()
+    stmt = select(Notification).where(Notification.read_at.is_(None))
+    if not is_owner:
+        stmt = stmt.where(Notification.recipient_user_id == actor_id)
+    rows = list(db.scalars(stmt).all())
+    for row in rows:
+        row.read_at = now
+    if rows:
+        db.commit()
+    return len(rows)
+
+
 def _report_pdf_attachments(
     db: Session, notification: Notification
 ) -> list[tuple[str, bytes, str]]:
@@ -210,6 +335,12 @@ def list_notifications(
     if report_id is not None:
         stmt = stmt.where(Notification.report_id == report_id)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    unread_stmt = select(func.count()).select_from(Notification).where(
+        Notification.read_at.is_(None)
+    )
+    if not is_owner:
+        unread_stmt = unread_stmt.where(Notification.recipient_user_id == actor_id)
+    unread_count = db.scalar(unread_stmt) or 0
     rows = list(
         db.scalars(
             stmt.order_by(Notification.created_at.desc(), Notification.id.desc())
@@ -220,6 +351,7 @@ def list_notifications(
     return NotificationListResponse(
         items=[NotificationResponse.model_validate(row) for row in rows],
         total=int(total),
+        unread_count=int(unread_count),
         limit=limit,
         offset=offset,
     )

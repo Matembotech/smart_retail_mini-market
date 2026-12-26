@@ -6,13 +6,17 @@ import '../../../app/app_routes.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/design/app_typography.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/connectivity_service.dart'
+    show NetworkStatus, connectivityServiceProvider;
 import '../../../core/utils/money_formatter.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/feedback_views.dart';
+import '../../../core/widgets/product_image_thumbnail.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/application/permission_providers.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../../owner/presentation/owner_widgets.dart';
 import '../../pos/data/pos_models.dart';
 import 'employee_navigation.dart';
@@ -84,9 +88,9 @@ class _EmployeeProductsScreenState
       return raw.whereType<Map<dynamic, dynamic>>().toList(growable: false);
     }
     if (raw is Map && raw['items'] is List) {
-      return (raw['items'] as List)
-          .whereType<Map<dynamic, dynamic>>()
-          .toList(growable: false);
+      return (raw['items'] as List).whereType<Map<dynamic, dynamic>>().toList(
+        growable: false,
+      );
     }
     return const [];
   }
@@ -146,6 +150,7 @@ class _EmployeeProductsScreenState
               onPressed: _showAddProduct,
               icon: const Icon(Symbols.add),
             ),
+          const NotificationBellButton(),
           IconButton(
             tooltip: 'Refresh',
             onPressed: () => _load(refreshPermissions: true),
@@ -212,8 +217,7 @@ class _EmployeeProductsScreenState
                             return const AppEmptyView(
                               icon: Symbols.inventory_2,
                               title: 'No products found',
-                              message:
-                                  'Try a different search term or category filter.',
+                              message: 'Try a different search term or category filter.',
                             );
                           }
                           return RefreshIndicator(
@@ -291,11 +295,7 @@ class _EmployeeProductCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: scheme.surfaceContainerLow,
-              foregroundColor: scheme.primary,
-              child: const Icon(Symbols.inventory_2),
-            ),
+            ProductImageThumbnail(imageUrl: product.imageUrl, size: 52),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -411,6 +411,18 @@ class _EditProductSheetState extends ConsumerState<_EditProductSheet> {
         () => _error = 'Enter your password to authorize the price change.',
       );
       return;
+    }
+
+    // Price changes require a live network connection.
+    if (priceChanged) {
+      final connectivity = ref.read(connectivityServiceProvider);
+      final status = await connectivity.check();
+      if (status == NetworkStatus.offline) {
+        setState(
+          () => _error = 'Price changes require a network connection. Please reconnect and try again.',
+        );
+        return;
+      }
     }
 
     setState(() {
@@ -529,9 +541,9 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
 
   Future<void> _loadUnits() async {
     try {
-      final raw = await ref.read(apiClientProvider).get<dynamic>(
-        ApiEndpoints.units,
-      );
+      final raw = await ref
+          .read(apiClientProvider)
+          .get<dynamic>(ApiEndpoints.units);
       final units = raw is List
           ? raw
                 .whereType<Map<dynamic, dynamic>>()
@@ -608,9 +620,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
           initialValue: _categoryId,
           decoration: const InputDecoration(labelText: 'Category'),
           items: widget.categories
-              .map(
-                (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
-              )
+              .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
               .toList(growable: false),
           onChanged: (value) => setState(() => _categoryId = value),
         ),

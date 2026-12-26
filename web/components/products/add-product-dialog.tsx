@@ -189,6 +189,16 @@ export function AddProductDialog({
               <textarea name="description" rows={2} className={inputClass} />
             </label>
 
+            <label className={labelClass}>
+              Product image (optional, JPEG/PNG/WebP max 5 MB)
+              <input
+                name="image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="font-body text-body-sm text-light-on-surface file:mr-sm file:rounded-sm file:border-0 file:bg-light-surface-muted file:px-md file:py-xs file:font-label file:text-label-md file:text-light-on-surface"
+              />
+            </label>
+
             <label className="flex items-center gap-sm font-body text-body-md text-light-on-surface">
               <input name="generate_barcode" type="checkbox" defaultChecked className="accent-primary" />
               Generate internal Code 128 barcode automatically

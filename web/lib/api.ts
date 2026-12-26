@@ -33,7 +33,7 @@ export async function getAccessToken(): Promise<string | null> {
   return store.get(TOKEN_COOKIE)?.value ?? null;
 }
 
-type ApiInit = {
+export type ApiInit = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   token?: string | null;

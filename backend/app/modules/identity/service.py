@@ -736,6 +736,24 @@ def update_employee(
         after_data=after,
         reason=payload.reason,
     )
+    if action == "employee.deactivated":
+        notif_subject = "Account deactivated"
+        notif_body = "Your account was deactivated by the business owner."
+    elif action == "employee.reactivated":
+        notif_subject = "Account reactivated"
+        notif_body = "Your account has been reactivated. You can sign in again."
+    else:
+        notif_subject = "Profile updated"
+        notif_body = "Your employee profile details were updated by the business owner."
+    if payload.reason:
+        notif_body = f"{notif_body} Reason: {payload.reason}"
+    notification_service.notify_user_in_app(
+        db,
+        recipient_user_id=employee.id,
+        kind=action,
+        subject=notif_subject,
+        body=notif_body,
+    )
     db.commit()
     return get_employee_or_404(db, employee.id)
 
@@ -832,6 +850,24 @@ def set_employee_permissions(
         after_data={"permissions": target_perms},
         reason=payload.reason,
     )
+    added = sorted(set(target_perms) - set(before_perms))
+    removed = sorted(set(before_perms) - set(target_perms))
+    parts: list[str] = []
+    if added:
+        parts.append("Added: " + ", ".join(p.replace("_", " ") for p in added))
+    if removed:
+        parts.append("Removed: " + ", ".join(p.replace("_", " ") for p in removed))
+    if not parts:
+        parts.append("Your assigned permissions were reviewed by the owner.")
+    if payload.reason:
+        parts.append(f"Reason: {payload.reason}")
+    notification_service.notify_user_in_app(
+        db,
+        recipient_user_id=employee.id,
+        kind="employee.permissions_updated",
+        subject="Permissions updated",
+        body=". ".join(parts),
+    )
     db.commit()
     return get_employee_or_404(db, employee.id)
 
@@ -869,6 +905,16 @@ def expire_temporary_credential(
             "temporary_password_expires_at": expired_at.isoformat(),
             "revoked_sessions": revoked_count,
         },
+    )
+    notification_service.notify_user_in_app(
+        db,
+        recipient_user_id=employee.id,
+        kind="employee.temporary_credential_expired",
+        subject="Temporary password expired",
+        body=(
+            "Your temporary password was invalidated by the owner. "
+            "Contact the owner for a new password."
+        ),
     )
     db.commit()
     return get_employee_or_404(db, employee.id), revoked_count, expired_at

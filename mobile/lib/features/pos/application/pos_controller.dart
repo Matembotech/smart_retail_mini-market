@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/connectivity_service.dart'
+    show NetworkStatus, connectivityServiceProvider;
 import '../data/pos_models.dart';
 import '../data/pos_repository.dart';
 
@@ -286,7 +288,11 @@ class PosController extends Notifier<PosState> {
     }
   }
 
-  Future<bool> applyDiscount(double amount, {String? reason}) async {
+  Future<bool> applyDiscount(
+    double amount, {
+    String? reason,
+    String? reauthToken,
+  }) async {
     if (state.sale == null) return false;
     if (state.sale?.source == 'offline') {
       final sale = state.sale!;
@@ -309,12 +315,25 @@ class PosController extends Notifier<PosState> {
       );
       return true;
     }
+    // Discount changes prices — require network connectivity.
+    final connectivity = ref.read(connectivityServiceProvider);
+    final status = await connectivity.check();
+    if (status == NetworkStatus.offline) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Price changes require a network connection. Please reconnect and try again.',
+      );
+      return false;
+    }
     state = state.copyWith(isLoading: true, error: null);
     try {
       final sale = await _repository.applyDiscount(
         saleId: state.sale!.id,
         amount: amount,
         reason: reason,
+        headers: reauthToken != null
+            ? <String, String>{'X-Reauth-Token': reauthToken}
+            : null,
       );
       state = state.copyWith(sale: sale, isLoading: false);
       return true;

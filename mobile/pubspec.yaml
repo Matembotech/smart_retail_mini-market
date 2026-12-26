@@ -25,6 +25,7 @@ dependencies:
   uuid: ^4.7.0
   material_symbols_icons: ^4.2960.0
   mobile_scanner: ^7.5.1
+  cached_network_image: ^3.4.1
 
 dev_dependencies:
   flutter_test:

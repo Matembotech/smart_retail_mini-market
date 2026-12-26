@@ -17,15 +17,18 @@ type Notification = {
   status?: string;
   channel?: string;
   kind?: string;
+  recipient_user_id?: string | null;
   recipient_email?: string | null;
   subject?: string | null;
+  body?: string | null;
   message?: string | null;
   attempts?: number;
   last_error?: string | null;
+  read_at?: string | null;
   created_at?: string;
 };
 
-type NotificationList = { items: Notification[]; total: number };
+type NotificationList = { items: Notification[]; total: number; unread_count?: number };
 
 type SchedulerStatus = {
   enabled: boolean;
@@ -133,7 +136,9 @@ export default async function NotificationsPage() {
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
         <header className="flex items-center justify-between px-lg py-md border-b border-light-outline-variant">
           <h2 className="font-headline text-headline-sm text-light-on-surface">Notifications</h2>
-          <p className="font-body text-body-sm text-light-on-surface-muted">{notifications.total} total</p>
+          <p className="font-body text-body-sm text-light-on-surface-muted">
+            {notifications.total} total · {notifications.unread_count ?? 0} unread
+          </p>
         </header>
         {notifications.items.length === 0 ? (
           <p className="p-xl font-body text-body-md text-light-on-surface-muted">
@@ -145,42 +150,71 @@ export default async function NotificationsPage() {
               <thead>
                 <tr className="bg-light-surface text-light-on-surface-muted font-label text-label-md">
                   <th className="px-lg py-sm">Notification</th>
+                  <th className="px-lg py-sm">Channel</th>
                   <th className="px-lg py-sm">Recipient</th>
                   <th className="px-lg py-sm">Created</th>
-                  <th className="px-lg py-sm">Attempts</th>
+                  <th className="px-lg py-sm">Read</th>
                   <th className="px-lg py-sm">Status</th>
                   <th className="px-lg py-sm text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {notifications.items.map((notification) => (
-                  <tr key={notification.id} className="border-t border-light-outline-variant">
+                  <tr key={notification.id} className="border-t border-light-outline-variant align-top">
                     <td className="px-lg py-sm">
-                      <p>{notification.subject ?? notification.message ?? notification.channel ?? "Notification"}</p>
+                      <p className="font-medium text-light-on-surface">
+                        {notification.subject ?? notification.message ?? "Notification"}
+                      </p>
+                      {notification.body ? (
+                        <p className="font-body text-body-sm text-light-on-surface-muted line-clamp-2 max-w-md">
+                          {notification.body}
+                        </p>
+                      ) : null}
                       {notification.last_error ? (
                         <p className="font-body text-body-sm text-error">{notification.last_error}</p>
                       ) : null}
                     </td>
+                    <td className="px-lg py-sm capitalize">
+                      {(notification.channel ?? "in_app").replace(/_/g, "-")}
+                    </td>
                     <td className="px-lg py-sm">
-                      {notification.recipient_email ?? (notification.channel === "in_app" ? "In-app" : "—")}
+                      {notification.recipient_email ?? (notification.channel === "in_app" ? "Employee in-app" : "—")}
                     </td>
                     <td className="px-lg py-sm">{formatDateTime(notification.created_at)}</td>
-                    <td className="px-lg py-sm">{notification.attempts ?? "—"}</td>
                     <td className="px-lg py-sm">
-                      <span className="px-sm py-xs rounded-full bg-neutral-container text-on-neutral-container font-label text-label-sm capitalize">
+                      {notification.read_at ? (
+                        <span className="text-success font-label text-label-sm">Read</span>
+                      ) : (
+                        <span className="text-warning font-label text-label-sm">Unread</span>
+                      )}
+                    </td>
+                    <td className="px-lg py-sm">
+                      <span
+                        className={`px-sm py-xs rounded-full font-label text-label-sm capitalize ${
+                          notification.status === "sent"
+                            ? "bg-success-container text-on-success-container"
+                            : notification.status === "failed"
+                              ? "bg-error-container text-on-error-container"
+                              : "bg-neutral-container text-on-neutral-container"
+                        }`}
+                      >
                         {notification.status ?? "unknown"}
                       </span>
                     </td>
                     <td className="px-lg py-sm text-right">
-                      <ActionDialog
-                        title="Retry notification"
-                        triggerLabel="Retry"
-                        triggerClass="font-label text-label-md text-primary hover:underline"
-                        action={retryNotificationAction}
-                        hidden={{ notification_id: notification.id }}
-                        submitLabel="Retry"
-                        fields={[]}
-                      />
+                      {notification.status !== "sent" ? (
+                        <ActionDialog
+                          title="Retry notification"
+                          triggerLabel="Retry"
+                          triggerClass="font-label text-label-md text-primary hover:underline"
+                          action={retryNotificationAction}
+                          hidden={{ notification_id: notification.id }}
+                          submitLabel="Retry"
+                          fields={[]}
+                        />
+                      ) : (
+                        <span className="text-light-on-surface-muted font-label text-label-sm">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

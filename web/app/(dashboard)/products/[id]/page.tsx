@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BarcodeSvg } from "@/components/barcode-svg";
+import { ProductImageManager } from "@/components/products/product-image-manager";
+import { ProductOwnerActions } from "@/components/products/product-owner-actions";
 import { ApiError, apiFetch } from "@/lib/api";
-import type { ProductDetail } from "@/lib/api-types";
+import type { Category, ProductDetail } from "@/lib/api-types";
 import {
   assignBarcodeAction,
   generateBarcodeAction,
@@ -23,8 +25,12 @@ export default async function ProductDetailPage({
   const { id } = await params;
 
   let product: ProductDetail;
+  let categories: Category[] = [];
   try {
-    product = await apiFetch<ProductDetail>(`/products/${id}`);
+    [product, categories] = await Promise.all([
+      apiFetch<ProductDetail>(`/products/${id}`),
+      apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
+    ]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
@@ -71,7 +77,16 @@ export default async function ProductDetailPage({
             {product.description}
           </p>
         ) : null}
+        <div className="border-t border-light-outline-variant pt-md">
+          <ProductOwnerActions product={product} categories={categories} />
+        </div>
       </section>
+
+      <ProductImageManager
+        productId={product.id}
+        productName={product.name}
+        initialImageUrl={product.image_url}
+      />
 
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col gap-lg">
         <div className="flex flex-wrap items-center justify-between gap-md">

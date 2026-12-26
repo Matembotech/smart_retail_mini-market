@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BarChart } from "@/components/bar-chart";
 import { apiFetch } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
@@ -250,6 +251,88 @@ export default async function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {/* Charts section */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-lg">
+        <SectionCard
+          title="Payments by method"
+          subtitle="Distribution of completed transactions"
+        >
+          <div className="flex items-end gap-md h-48">
+            {summary.payments_by_method.map((payment, i) => {
+              const amount = Number(payment.total_amount);
+              const maxAmount = Math.max(
+                1,
+                ...summary.payments_by_method.map((p) => Number(p.total_amount)),
+              );
+              const barHeight = Math.max(6, (amount / maxAmount) * 200);
+              return (
+                <div
+                  key={i}
+                  className="flex flex-col items-end gap-xs"
+                  style={{ flex: 1 }}
+                >
+                  <div
+                    className="w-24 rounded-t-md bg-primary"
+                    style={{ height: `${barHeight}px` }}
+                  ></div>
+                  <span className="font-label text-label-sm text-light-on-surface">
+                    {payment.method.replace(/_/g, " ")}
+                  </span>
+                  <span className="font-mono text-mono-sm text-light-on-surface-muted">
+                    {formatMoney(payment.total_amount)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Sales breakdown">
+          <dl className="grid grid-cols-2 gap-md font-body text-body-md">
+            <div className="rounded-sm bg-light-surface px-md py-sm">
+              <dt className="text-label-md text-light-on-surface-muted">
+                Gross sales
+              </dt>
+              <dd className="font-mono text-mono-md text-light-on-surface">
+                {formatMoney(sales.gross_sales)}
+              </dd>
+            </div>
+            <div className="rounded-sm bg-light-surface px-md py-sm">
+              <dt className="text-label-md text-light-on-surface-muted">
+                Discounts
+              </dt>
+              <dd className="font-mono text-mono-md text-light-on-surface">
+                - {formatMoney(sales.discounts_total)}
+              </dd>
+            </div>
+            <div className="rounded-sm bg-light-surface px-md py-sm">
+              <dt className="text-label-md text-light-on-surface-muted">
+                Refunds
+              </dt>
+              <dd className="font-mono text-mono-md text-light-on-surface">
+                - {formatMoney(sales.refunds_total)}
+              </dd>
+            </div>
+            <div className="rounded-sm bg-light-surface px-md py-sm">
+              <dt className="text-label-md text-light-on-surface-muted">
+                Voided
+              </dt>
+              <dd className="font-mono text-mono-md text-light-on-surface">
+                - {formatMoney(sales.voided_total)}
+              </dd>
+            </div>
+            <div className="rounded-sm bg-primary px-md py-sm">
+              <dt className="text-label-md text-on-surface-muted">
+                Net sales
+              </dt>
+              <dd className="font-mono text-mono-md text-on-primary">
+                {formatMoney(sales.net_sales)}
+              </dd>
+            </div>
+          </dl>
+        </SectionCard>
+      </section>
     </>
   );
 }

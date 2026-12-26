@@ -123,6 +123,7 @@ class SaleItemResponse(BaseModel):
     id: uuid.UUID
     product_id: uuid.UUID
     product_name_snapshot: str
+    product_image_url: str | None = None
     unit_id: uuid.UUID
     unit_symbol_snapshot: str
     quantity: Decimal

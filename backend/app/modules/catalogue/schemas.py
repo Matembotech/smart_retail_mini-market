@@ -277,6 +277,7 @@ class ProductResponse(BaseModel):
     base_unit: UnitRef
     cost_price: Decimal
     base_selling_price: Decimal
+    image_url: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

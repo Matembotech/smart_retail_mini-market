@@ -258,6 +258,41 @@ def update_category(
     return category
 
 
+def delete_category(
+    db: Session,
+    *,
+    actor_id: uuid.UUID,
+    category_id: uuid.UUID,
+    reason: str | None = None,
+) -> None:
+    """Permanently delete a category if no products reference it."""
+    category = get_category_or_404(db, category_id)
+    before = _category_snapshot(category)
+
+    try:
+        db.delete(category)
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise AppError(
+            ErrorCode.CONFLICT,
+            "Cannot delete this category because products still belong to it. "
+            "Move those products or deactivate the category instead.",
+            status.HTTP_409_CONFLICT,
+        ) from exc
+
+    record_audit_event(
+        db,
+        action="category.deleted",
+        entity_type="category",
+        entity_id=category_id,
+        actor_id=actor_id,
+        before_data=before,
+        reason=reason,
+    )
+    db.commit()
+
+
 # --------------------------------------------------------------------------- #
 # Units
 # --------------------------------------------------------------------------- #
@@ -359,6 +394,7 @@ def list_products(
     category_id: uuid.UUID | None = None,
     search: str | None = None,
     is_active: bool | None = None,
+    include_inactive: bool = False,
     limit: int = 50,
     offset: int = 0,
 ) -> list[Product]:
@@ -368,7 +404,9 @@ def list_products(
     )
     if category_id is not None:
         stmt = stmt.where(Product.category_id == category_id)
-    if is_active is not None:
+    if not include_inactive:
+        stmt = stmt.where(Product.is_active.is_(True))
+    elif is_active is not None:
         stmt = stmt.where(Product.is_active.is_(is_active))
     if search is not None and search.strip():
         escaped = search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -469,6 +507,47 @@ def update_product(
     )
     db.commit()
     return get_product_or_404(db, product.id)
+
+
+def delete_product(
+    db: Session,
+    *,
+    actor_id: uuid.UUID,
+    product_id: uuid.UUID,
+    reason: str | None = None,
+) -> str | None:
+    """Permanently delete a product if it has no sales/purchase/inventory history.
+
+    Returns the product's previous Cloudinary `image_public_id` (if any) so the
+    caller can remove the remote asset after the database commit succeeds.
+    """
+    product = get_product_or_404(db, product_id)
+    before = _product_snapshot(product)
+    image_public_id = product.image_public_id
+
+    try:
+        db.delete(product)
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise AppError(
+            ErrorCode.CONFLICT,
+            "Cannot delete this product because it is referenced by existing "
+            "sales, purchases, or inventory records. Deactivate it instead.",
+            status.HTTP_409_CONFLICT,
+        ) from exc
+
+    record_audit_event(
+        db,
+        action="product.deleted",
+        entity_type="product",
+        entity_id=product_id,
+        actor_id=actor_id,
+        before_data=before,
+        reason=reason,
+    )
+    db.commit()
+    return image_public_id
 
 
 # --------------------------------------------------------------------------- #

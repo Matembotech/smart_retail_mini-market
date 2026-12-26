@@ -35,6 +35,7 @@ class NotificationResponse(BaseModel):
 class NotificationListResponse(BaseModel):
     items: list[NotificationResponse]
     total: int
+    unread_count: int = 0
     limit: int
     offset: int
 

@@ -11,6 +11,7 @@ import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/employee/presentation/employee_navigation.dart';
 import '../features/employee/presentation/employee_products_screen.dart';
 import '../features/employee/presentation/employee_state_screens.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/owner/presentation/add_employee_screen.dart';
 import '../features/owner/presentation/create_purchase_screen.dart';
@@ -26,6 +27,7 @@ import '../features/owner/presentation/report_detail_screen.dart';
 import '../features/owner/presentation/reports_screen.dart';
 import '../features/owner/presentation/suppliers_screen.dart';
 import '../features/pos/presentation/pos_screens.dart';
+import '../features/pos/presentation/sales_history_screen.dart';
 import '../features/splash/application/splash_hold_provider.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import 'app_routes.dart';
@@ -224,6 +226,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.syncStatus,
         builder: (context, state) => const SyncStatusScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.salesHistory,
+        builder: (context, state) => const SalesHistoryScreen(),
+      ),
       // Employee dynamic permission-gated routes
       GoRoute(
         path: AppRoutes.employeeProducts,
@@ -259,6 +265,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.accessDenied,
         builder: (context, state) => const AccessDeniedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
   );
