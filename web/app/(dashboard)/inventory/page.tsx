@@ -1,5 +1,6 @@
 import { ActionDialog } from "@/components/action-dialog";
 import { apiFetch } from "@/lib/api";
+import type { Product } from "@/lib/api-types";
 import { adjustStockAction } from "@/lib/actions/forms";
 
 /** Authenticated page: reads the session per request, so it blocks instead of prerendering. */
@@ -19,8 +20,21 @@ type Balance = {
 type InventoryList = { items: Balance[]; total: number; limit: number; offset: number };
 
 export default async function InventoryPage() {
-  const data = await apiFetch<InventoryList>("/inventory?limit=100");
+  const [data, products] = await Promise.all([
+    apiFetch<InventoryList>("/inventory?limit=100"),
+    apiFetch<Product[]>("/products?limit=200").catch(() => [] as Product[]),
+  ]);
   const lowStock = data.items.filter((item) => item.is_low_stock).length;
+  const productOptions =
+    products.length > 0
+      ? products.map((product) => ({
+          value: product.id,
+          label: product.name,
+        }))
+      : data.items.map((item) => ({
+          value: item.product_id,
+          label: item.product?.name ?? item.product_id,
+        }));
 
   return (
     <section className="bg-light-surface-card border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
@@ -44,10 +58,7 @@ export default async function InventoryPage() {
                 name: "product_id",
                 label: "Product",
                 required: true,
-                options: data.items.map((item) => ({
-                  value: item.product_id,
-                  label: item.product?.name ?? item.product_id,
-                })),
+                options: productOptions,
               },
               {
                 name: "quantity_delta",

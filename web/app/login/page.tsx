@@ -8,7 +8,11 @@ const highlights = [
   { icon: "verified", text: "Works with the Smart Retail POS app" },
 ];
 
-const chartBars = ["34%", "52%", "41%", "63%", "48%", "72%", "58%", "81%"];
+const capabilities = [
+  { icon: "qr_code_scanner", title: "Barcode & stock", detail: "Instant shelf & warehouse tracking" },
+  { icon: "payments", title: "Multi-payment POS", detail: "Cash, mobile money & card reconciliation" },
+  { icon: "shield_person", title: "Role-based access", detail: "Owner approvals & full audit trail" },
+];
 
 export default function LoginPage() {
   return (
@@ -64,26 +68,29 @@ export default function LoginPage() {
           <div className="flex flex-col gap-md">
             <div className="rounded-lg border border-white/10 bg-white/5 p-lg">
               <div className="flex items-center justify-between gap-sm">
-                <p className="font-label text-label-md text-dark-on-surface-muted">Today&apos;s sales</p>
+                <p className="font-label text-label-md text-dark-on-surface-muted">
+                  Built for daily shop operations
+                </p>
                 <span className="rounded-full bg-secondary/20 px-sm py-xs font-label text-label-sm text-secondary">
-                  +12.4%
+                  Offline-ready
                 </span>
               </div>
-              <p className="mt-xs font-mono text-mono-lg text-dark-on-surface">TZS 1,485,000</p>
-              <div className="mt-lg flex h-20 items-end gap-xs" aria-hidden="true">
-                {chartBars.map((height, index) => (
-                  <div
-                    key={height + index}
-                    className={`flex-1 rounded-t-sm ${
-                      index === chartBars.length - 1 ? "bg-secondary" : "bg-white/20"
-                    }`}
-                    style={{ height }}
-                  />
+              <ul className="mt-md flex flex-col gap-sm">
+                {capabilities.map((item) => (
+                  <li key={item.title} className="flex items-start gap-sm">
+                    <span
+                      className="material-symbols-outlined mt-0.5 text-[18px] text-secondary"
+                      aria-hidden="true"
+                    >
+                      {item.icon}
+                    </span>
+                    <div>
+                      <p className="font-label text-label-md text-dark-on-surface">{item.title}</p>
+                      <p className="font-body text-body-sm text-dark-on-surface-muted">{item.detail}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
-              <p className="mt-md font-body text-body-sm text-dark-on-surface-muted">
-                48 receipts · 6 payment methods · 2 sync alerts
-              </p>
+              </ul>
             </div>
             <p className="font-body text-body-sm text-dark-on-surface-muted">
               TZS pricing · Africa/Dar_es_Salaam · English / Kiswahili

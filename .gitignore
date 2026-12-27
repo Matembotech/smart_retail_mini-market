@@ -15,6 +15,7 @@ htmlcov/
 *.egg-info/
 dist/
 build/
+SmartRetail_Install_Package/
 
 # Environments & Secrets (never commit real secrets)
 .env
