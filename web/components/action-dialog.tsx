@@ -16,6 +16,7 @@ export type DialogField =
       required?: boolean;
       defaultValue?: string;
       placeholder?: string;
+      autoComplete?: string;
       min?: string;
       step?: string;
     }
@@ -97,6 +98,7 @@ function Field({ field }: { field: DialogField }) {
           required={field.required}
           defaultValue={field.defaultValue}
           placeholder={field.placeholder}
+          autoComplete={field.autoComplete}
           min={field.min}
           step={field.step}
           className={inputClass}
@@ -111,6 +113,7 @@ function DialogForm({
   hidden,
   fields,
   submitLabel,
+  showResultInDialog = false,
   onClose,
   onSuccess,
 }: {
@@ -118,6 +121,7 @@ function DialogForm({
   hidden: Record<string, string>;
   fields: DialogField[];
   submitLabel: string;
+  showResultInDialog?: boolean;
   onClose: () => void;
   onSuccess?: (message: string) => void;
 }) {
@@ -127,11 +131,34 @@ function DialogForm({
   useEffect(() => {
     if (state.status !== "done") return;
     if (state.message) {
-      toast(state.message, "success");
+      if (!showResultInDialog) {
+        toast(state.message, "success");
+      }
       onSuccess?.(state.message);
     }
-    onClose();
-  }, [state, toast, onSuccess, onClose]);
+    if (!showResultInDialog) {
+      onClose();
+    }
+  }, [state, toast, onSuccess, onClose, showResultInDialog]);
+
+  if (showResultInDialog && state.status === "done") {
+    return (
+      <div className="flex flex-col gap-lg p-xl">
+        <div className="rounded-md bg-success-container px-lg py-md font-body text-body-md text-on-success-container select-text break-words">
+          {state.message}
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center rounded-sm bg-primary px-lg py-sm font-label text-label-lg text-on-primary hover:bg-primary/90"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form action={formAction} className="flex flex-col gap-lg p-xl">
@@ -181,6 +208,7 @@ export function ActionDialog({
   hidden = {},
   fields,
   submitLabel = "Save",
+  showResultInDialog = false,
   onSuccess,
 }: {
   title: string;
@@ -190,6 +218,7 @@ export function ActionDialog({
   hidden?: Record<string, string>;
   fields: DialogField[];
   submitLabel?: string;
+  showResultInDialog?: boolean;
   onSuccess?: (message: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -240,6 +269,7 @@ export function ActionDialog({
           hidden={hidden}
           fields={fields}
           submitLabel={submitLabel}
+          showResultInDialog={showResultInDialog}
           onClose={close}
           onSuccess={onSuccess}
         />

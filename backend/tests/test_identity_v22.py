@@ -424,9 +424,7 @@ def test_create_employee_without_password_generates_temporary_credential() -> No
     assert "TempPass123!@#" in notification.body
     assert employee.created_by_user_id == owner.id
     assert employee.must_change_password is True
-    assert employee.temporary_password_expires_at is not None
-    remaining = employee.temporary_password_expires_at - utc_now()
-    assert timedelta(hours=23, minutes=55) < remaining <= timedelta(hours=24)
+    assert employee.temporary_password_expires_at is None
     assert employee.username == "cashier1"
     assert employee.role == UserRole.EMPLOYEE.value
     hash_mock.assert_called_once_with("TempPass123!@#")
@@ -446,7 +444,7 @@ def test_create_employee_without_password_generates_temporary_credential() -> No
     audit_after = audit_mock.call_args.kwargs["after_data"]
     assert audit_after["username"] == "cashier1"
     assert audit_after["must_change_password"] is True
-    assert audit_after["temporary_password_expires_at"] is not None
+    assert audit_after["temporary_password_expires_at"] is None
     assert "TempPass123!@#" not in str(audit_after)
     db.commit.assert_called_once()
 
@@ -658,9 +656,8 @@ def test_reset_password_generates_temporary_or_accepts_explicit_password() -> No
     assert (revoked, temp, must_change) == (3, "TempReset123!", True)
     assert notification.kind == "employee_password_reset"
     assert "TempReset123!" in notification.body
-    assert temp_expires_at is not None
-    assert timedelta(hours=1, minutes=55) < temp_expires_at - utc_now() <= timedelta(hours=2)
-    assert employee.temporary_password_expires_at == temp_expires_at
+    assert temp_expires_at is None
+    assert employee.temporary_password_expires_at is None
     assert employee.password_hash == "hash-one"
     assert employee.must_change_password is True
     hash_mock.assert_called_once_with("TempReset123!")

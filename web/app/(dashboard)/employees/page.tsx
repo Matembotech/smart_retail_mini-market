@@ -31,15 +31,17 @@ export default async function EmployeesPage() {
             triggerLabel="Add employee"
             action={createEmployeeAction}
             submitLabel="Create employee"
+            showResultInDialog
             fields={[
               { name: "full_name", label: "Full name *", required: true },
-              { name: "username", label: "Username" },
-              { name: "email", label: "Email", type: "email" },
-              { name: "phone", label: "Phone" },
+              { name: "username", label: "Username", autoComplete: "off" },
+              { name: "email", label: "Email", type: "email", autoComplete: "off" },
+              { name: "phone", label: "Phone", autoComplete: "off" },
               {
                 name: "password",
                 label: "Password",
                 type: "password",
+                autoComplete: "new-password",
                 placeholder: "Leave empty to generate a temporary password",
               },
               ...permissionGroups.flatMap((group) =>
@@ -136,6 +138,7 @@ export default async function EmployeesPage() {
                         action={resetEmployeePasswordAction}
                         hidden={{ user_id: employee.id }}
                         submitLabel="Reset password"
+                        showResultInDialog
                         fields={[
                           {
                             kind: "textarea",

@@ -585,7 +585,6 @@ def create_employee(
     temporary_password_expires_at: datetime | None = None
     if payload.password is None:
         temporary_password = generate_temporary_password()
-        temporary_password_expires_at = _temporary_password_deadline(settings)
         raw_password = temporary_password
         must_change_password = True
     else:
@@ -940,7 +939,6 @@ def reset_employee_password(
     temporary_password_expires_at: datetime | None = None
     if payload.new_password is None:
         temporary_password = generate_temporary_password()
-        temporary_password_expires_at = _temporary_password_deadline(settings)
         raw_password = temporary_password
         must_change_password = True
     else:
