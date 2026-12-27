@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { useToast } from "./toast";
 
@@ -124,17 +124,14 @@ function DialogForm({
   const [state, formAction, pending] = useActionState(action, initialState);
   const { toast } = useToast();
 
-  const handleDone = useCallback(() => {
+  useEffect(() => {
+    if (state.status !== "done") return;
     if (state.message) {
       toast(state.message, "success");
       onSuccess?.(state.message);
     }
-  }, [state.message, toast, onSuccess]);
-
-  if (state.status === "done") {
-    handleDone();
-    return null;
-  }
+    onClose();
+  }, [state, toast, onSuccess, onClose]);
 
   return (
     <form action={formAction} className="flex flex-col gap-lg p-xl">
@@ -197,7 +194,6 @@ export function ActionDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [instance, setInstance] = useState(0);
-  const { toast } = useToast();
 
   function open() {
     setInstance((value) => value + 1);

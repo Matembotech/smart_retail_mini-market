@@ -1,3 +1,4 @@
+import { ExportCsvButton } from "@/components/export-csv-button";
 import { SaleActions } from "@/components/sales/sale-actions";
 import { apiFetch } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -30,36 +31,18 @@ const statusTone: Record<string, string> = {
   draft: "bg-neutral-container text-on-neutral-container",
 };
 
-function exportToCSV(data: any[], filename: string) {
-  if (data.length === 0) return;
-  const headers = Object.keys(data[0]);
-  const csv = [
-    headers.join(","),
-    ...data.map((row) =>
-      headers
-        .map((h) => {
-          const val = row[h];
-          const str = String(val ?? "");
-          return str.includes(",") || str.includes('"') || str.includes("\n")
-            ? `"${str.replace(/"/g, '""')}"`
-            : str;
-        })
-        .join(","),
-    ),
-  ].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename);
-  link.style.visibility = "hidden";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
-
 export default async function SalesPage() {
   const data = await apiFetch<SaleList>("/sales?limit=50");
+  const csvRows = data.items.map((sale) => ({
+    "Receipt no.": sale.sale_number,
+    Date: sale.completed_at ?? sale.created_at,
+    Cashier: sale.employee_name ?? "—",
+    Payment: sale.payments.length
+      ? sale.payments.map((payment) => payment.method ?? "payment").join(", ")
+      : "—",
+    "Total (TZS)": sale.grand_total,
+    Status: sale.status,
+  }));
 
   return (
     <>
@@ -72,32 +55,11 @@ export default async function SalesPage() {
             </p>
           </div>
           <div className="flex items-center gap-sm">
-            <button
-              type="button"
-              onClick={() =>
-                exportToCSV(
-                  data.items.map((sale) => ({
-                    "Receipt no.": sale.sale_number,
-                    Date: sale.completed_at ?? sale.created_at,
-                    Cashier: sale.employee_name ?? "—",
-                    Payment: sale.payments.length
-                      ? sale.payments
-                          .map((payment) => payment.method ?? "payment")
-                          .join(", ")
-                      : "—",
-                    "Total (TZS)": sale.grand_total,
-                    Status: sale.status,
-                  })),
-                  "sales.csv",
-                )
-              }
+            <ExportCsvButton
+              rows={csvRows}
+              filename="sales.csv"
               className="inline-flex items-center gap-xs rounded-sm border border-light-outline-variant bg-light-surface px-md py-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-muted"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                download
-              </span>
-              Export CSV
-            </button>
+            />
           </div>
         </header>
 

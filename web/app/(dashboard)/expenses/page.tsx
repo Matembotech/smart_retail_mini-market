@@ -1,4 +1,5 @@
 import { ActionDialog } from "@/components/action-dialog";
+import { ExportCsvButton } from "@/components/export-csv-button";
 import { apiFetch } from "@/lib/api";
 import { createExpenseAction, createExpenseCategoryAction } from "@/lib/actions/forms";
 import { formatMoney } from "@/lib/format";
@@ -6,7 +7,7 @@ import { formatMoney } from "@/lib/format";
 /** Authenticated page: reads the session per request, so it blocks instead of prerendering. */
 export const instant = false;
 
-export const metadata = { title: "Expenses · Smart Retail Management" };
+export const metadata = { title: "Expenses Ãƒâ€šÃ‚Â· Smart Retail Management" };
 
 type Expense = {
   id: string;
@@ -23,34 +24,6 @@ type ExpenseSummary = {
   by_category?: { category_id: string; category_name: string; expense_count: number; total_amount: string }[];
 };
 
-function exportToCSV(data: any[], filename: string) {
-  if (data.length === 0) return;
-  const headers = Object.keys(data[0]);
-  const csv = [
-    headers.join(","),
-    ...data.map((row) =>
-      headers
-        .map((h) => {
-          const val = row[h];
-          const str = String(val ?? "");
-          return str.includes(",") || str.includes('"') || str.includes("\n")
-            ? `"${str.replace(/"/g, '""')}"`
-            : str;
-        })
-        .join(","),
-    ),
-  ].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename);
-  link.style.visibility = "hidden";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
-
 export default async function ExpensesPage() {
   const [expenseData, summary, categories] = await Promise.all([
     apiFetch<{ items: Expense[]; total: number }>("/expenses?limit=50"),
@@ -58,6 +31,13 @@ export default async function ExpensesPage() {
     apiFetch<{ id: string; name: string }[]>("/expense-categories").catch(() => []),
   ]);
   const expenses = expenseData.items ?? [];
+  const csvRows = expenses.map((expense) => ({
+    Date: expense.spent_at,
+    Category: expense.category_name,
+    Description: expense.description ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â",
+    "Recorded by": expense.recorded_by_name ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â",
+    "Amount (TZS)": expense.amount,
+  }));
 
   return (
     <>
@@ -95,27 +75,7 @@ export default async function ExpensesPage() {
             <h1 className="font-headline text-headline-sm text-light-on-surface mr-auto">Recent expenses</h1>
           </div>
           <div className="flex items-center gap-sm">
-            <button
-              type="button"
-              onClick={() =>
-                exportToCSV(
-                  expenses.map((expense) => ({
-                    Date: expense.spent_at,
-                    Category: expense.category_name,
-                    Description: expense.description ?? "—",
-                    "Recorded by": expense.recorded_by_name ?? "—",
-                    "Amount (TZS)": expense.amount,
-                  })),
-                  "expenses.csv",
-                )
-              }
-              className="inline-flex items-center gap-xs rounded-sm border border-light-outline-variant bg-light-surface px-md py-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-muted"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                download
-              </span>
-              Export CSV
-            </button>
+            <ExportCsvButton rows={csvRows} filename="expenses.csv" />
             <ActionDialog
               title="Add expense"
               triggerLabel="Add expense"
@@ -188,8 +148,8 @@ export default async function ExpensesPage() {
                         {expense.category_name}
                       </span>
                     </td>
-                    <td className="px-lg py-sm">{expense.description ?? "—"}</td>
-                    <td className="px-lg py-sm">{expense.recorded_by_name ?? "—"}</td>
+                    <td className="px-lg py-sm">{expense.description ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</td>
+                    <td className="px-lg py-sm">{expense.recorded_by_name ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</td>
                     <td className="px-lg py-sm text-right font-mono text-mono-sm">
                       {formatMoney(expense.amount)}
                     </td>

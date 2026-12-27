@@ -1,0 +1,28 @@
+SMART RETAIL POS - Installation Instructions
+=============================================
+
+1. Install the APK:
+   - Open "app-debug.apk" on your Android phone.
+   - If blocked, go to Settings > Security > Install unknown apps > Allow from this browser/file manager.
+
+2. Open the App:
+   - Tap the Smart Retail POS icon.
+   - The app is already configured to connect to the live backend.
+
+3. Login:
+   - Enter your Username/Email and Password.
+   - Tap Login.
+
+Test Accounts (ask admin for passwords):
+- Owner: ibrahimmaulid551@gmail.com
+- Employee: matembotech (techmatembo@gmail.com)
+
+Product in system:
+- sembe 1kg
+
+Web Dashboard (optional):
+- Visit https://smart-retail-mini-market.vercel.app
+- Login with the same owner credentials.
+
+Backend API:
+- https://smartretailmini-market-production.up.railway.app/api/v1

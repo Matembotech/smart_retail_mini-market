@@ -36,3 +36,11 @@ postgres_data/
 # Generated exports / PDFs
 *.pdf
 tmp/
+
+# Android build files
+*.apk
+*.aab
+
+# Flutter build outputs
+**/build/
+**/.dart_tool/

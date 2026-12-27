@@ -46,6 +46,20 @@ export default async function ProductsPage({
     return `/products${next.size ? `?${next.toString()}` : ""}`;
   };
 
+  const inactiveHref = (() => {
+    const next = new URLSearchParams();
+
+    if (search) next.set("q", search);
+    if (categoryId) next.set("category", categoryId);
+
+    // Toggle inactive products using URL navigation
+    if (!showInactive) {
+      next.set("include_inactive", "true");
+    }
+
+    return `/products${next.size ? `?${next.toString()}` : ""}`;
+  })();
+
   return (
     <>
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-wrap items-center gap-md justify-between">
@@ -65,11 +79,10 @@ export default async function ProductsPage({
         <div className="flex items-center gap-sm">
           <Link
             href={filterHref("")}
-            className={`px-md py-xs rounded-full font-label text-label-md border ${
-              categoryId
-                ? "border-light-outline-variant text-light-on-surface-muted hover:bg-light-surface-muted"
-                : "bg-primary text-on-primary border-primary"
-            }`}
+            className={`px-md py-xs rounded-full font-label text-label-md border ${categoryId
+              ? "border-light-outline-variant text-light-on-surface-muted hover:bg-light-surface-muted"
+              : "bg-primary text-on-primary border-primary"
+              }`}
           >
             All ({products.length})
           </Link>
@@ -80,33 +93,23 @@ export default async function ProductsPage({
               <Link
                 key={category.id}
                 href={filterHref(category.id)}
-                className={`px-md py-xs rounded-full font-label text-label-md border ${
-                  categoryId === category.id
-                    ? "bg-primary text-on-primary border-primary"
-                    : "border-light-outline-variant text-light-on-surface-muted hover:bg-light-surface-muted"
-                }`}
+                className={`px-md py-xs rounded-full font-label text-label-md border ${categoryId === category.id
+                  ? "bg-primary text-on-primary border-primary"
+                  : "border-light-outline-variant text-light-on-surface-muted hover:bg-light-surface-muted"
+                  }`}
               >
                 {category.name}
               </Link>
             ))}
-          <button
-            onClick={() => {
-              const next = new URLSearchParams();
-              if (search) next.set("q", search);
-              if (categoryId) next.set("category", categoryId);
-              next.set("include_inactive", showInactive ? "" : "true");
-              const href = `/products${next.size ? `?${next.toString()}` : ""}`;
-              // Use router replace to update URL without full reload if possible
-              window.location.href = href;
-            }}
-            className={`px-md py-xs rounded-full font-label text-label-md border ${
-              showInactive
+          <Link
+            href={inactiveHref}
+            className={`px-md py-xs rounded-full font-label text-label-md border ${showInactive
                 ? "bg-primary text-on-primary border-primary"
                 : "border-light-outline-variant text-light-on-surface-muted hover:bg-light-surface-muted"
-            }`}
+              }`}
           >
             {showInactive ? "Hide inactive" : "Show inactive"}
-          </button>
+          </Link>
         </div>
         <div className="flex items-center gap-sm">
           <ManageCategoriesDialog categories={categories} />
@@ -164,11 +167,10 @@ export default async function ProductsPage({
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 px-sm py-xs rounded-full font-label text-label-sm ${
-                      product.is_active
-                        ? "bg-success-container text-on-success-container"
-                        : "bg-neutral-container text-on-neutral-container"
-                    }`}
+                    className={`shrink-0 px-sm py-xs rounded-full font-label text-label-sm ${product.is_active
+                      ? "bg-success-container text-on-success-container"
+                      : "bg-neutral-container text-on-neutral-container"
+                      }`}
                   >
                     {product.is_active ? "Active" : "Inactive"}
                   </span>

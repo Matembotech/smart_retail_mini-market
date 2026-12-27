@@ -31,6 +31,7 @@ function SensitiveForm({
   sale: Sale;
   onDone: () => void;
 }) {
+  const { toast } = useToast();
   const [state, formAction, pending] = useActionState(
     async (_prev: SaleActionState, formData: FormData) => {
       const result = await saleSensitiveAction(_prev, formData);
@@ -43,7 +44,6 @@ function SensitiveForm({
     },
     initialState,
   );
-  const { toast } = useToast();
 
   useEffect(() => {
     if (state.status === "done") onDone();

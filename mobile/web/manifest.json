@@ -3,7 +3,7 @@
     "short_name": "Smart Retail",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FFFFFF",
+    "background_color": "#F8FAFC",
     "theme_color": "#0B2D5B",
     "description": "Smart Retail POS - point of sale, inventory and reports for Tanzanian shops.",
     "orientation": "portrait-primary",
