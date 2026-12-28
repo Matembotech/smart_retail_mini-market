@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -8,19 +9,24 @@ import '../../../core/design/app_colors.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/design/app_typography.dart';
 
-/// Opens the camera barcode scanner and returns the scanned or manually
-/// entered barcode value, or `null` when the user closes the scanner.
-Future<String?> openBarcodeScanner(BuildContext context) {
-  return Navigator.of(context).push<String>(
-    MaterialPageRoute<String>(builder: (_) => const BarcodeScannerScreen()),
+/// Opens the continuous camera barcode scanner and returns every scanned (or
+/// manually entered) barcode in scan order, or `null` when the user closes the
+/// scanner without adding anything to the cart.
+Future<List<String>?> openBarcodeScanner(BuildContext context) {
+  return Navigator.of(context).push<List<String>>(
+    MaterialPageRoute<List<String>>(
+      builder: (_) => const BarcodeScannerScreen(),
+    ),
   );
 }
 
-/// Full-screen camera barcode scanner used by the POS checkout flow.
+/// Full-screen barcode scanner used by the POS checkout flow.
 ///
-/// The camera preview scans retail barcodes automatically. When the camera is
-/// unavailable or permission is denied, the user can still enter the barcode
-/// manually from the same screen.
+/// The camera keeps scanning automatically while the user scans several
+/// products. Each detection is accumulated in a local list (duplicate camera
+/// detections within a short cooldown are ignored) and only returned to the
+/// cart when the user taps "Add ... to cart". When the camera is unavailable
+/// or permission is denied, barcodes can still be added manually.
 class BarcodeScannerScreen extends StatefulWidget {
   const BarcodeScannerScreen({super.key, this.scannerBuilder});
 
@@ -35,18 +41,43 @@ class BarcodeScannerScreen extends StatefulWidget {
 
 class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     with WidgetsBindingObserver {
+  /// A barcode must leave the camera view for at least this long before the
+  /// same value is treated as a new scan. Continuous camera frames arrive
+  /// roughly every 250 ms, so holding a product steady will never add it twice.
+  static const Duration _rearmDelay = Duration(milliseconds: 800);
+
   MobileScannerController? _controller;
-  bool _handled = false;
+  StreamSubscription<BarcodeCapture>? _barcodeSubscription;
+  final List<String> _barcodes = <String>[];
+  final Map<String, DateTime> _lastSeenAt = <String, DateTime>{};
+  final Set<String> _addedInCurrentView = <String>{};
+  String? _lastAddedCode;
+  bool _isPausedForDialog = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.scannerBuilder == null) {
-      _controller = MobileScannerController(
-        detectionSpeed: DetectionSpeed.noDuplicates,
+      final controller = MobileScannerController(
+        autoStart: false,
+        // `normal` keeps the analyzer responsive between separate scans.
+        // Re-scanning the same product is handled below: a barcode is added
+        // again only after it has left the camera view for a short re-arm
+        // delay, so holding a product steady never adds duplicates.
+        detectionSpeed: DetectionSpeed.normal,
         autoZoom: true,
       );
+      _controller = controller;
+      _barcodeSubscription = controller.barcodes.listen(
+        _onDetect,
+        onError: (Object _) {
+          // Camera/detection errors are surfaced through the controller state.
+        },
+      );
       WidgetsBinding.instance.addObserver(this);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_startCamera());
+      });
     }
   }
 
@@ -56,7 +87,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     if (controller == null || !controller.value.hasCameraPermission) return;
     switch (state) {
       case AppLifecycleState.resumed:
-        unawaited(_startCamera());
+        if (!_isPausedForDialog) unawaited(_startCamera());
       case AppLifecycleState.inactive:
         unawaited(_pauseCamera());
       case AppLifecycleState.detached:
@@ -70,6 +101,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
   void dispose() {
     if (_controller != null) {
       WidgetsBinding.instance.removeObserver(this);
+      unawaited(_barcodeSubscription?.cancel());
+      _barcodeSubscription = null;
       unawaited(_controller!.dispose());
     }
     super.dispose();
@@ -114,24 +147,59 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     for (final barcode in capture.barcodes) {
       final value = barcode.rawValue?.trim();
       if (value != null && value.isNotEmpty) {
-        _completeScan(value);
+        _addBarcode(value, fromCamera: true);
         return;
       }
     }
   }
 
-  void _completeScan(String value) {
-    final code = value.trim();
-    if (_handled || code.isEmpty) return;
-    _handled = true;
-    final controller = _controller;
-    if (controller != null) {
-      unawaited(_pauseCamera());
+  void _addBarcode(String rawValue, {bool fromCamera = false}) {
+    final code = rawValue.trim();
+    if (code.isEmpty || !mounted) return;
+    final now = DateTime.now();
+    if (fromCamera) {
+      final previousSeen = _lastSeenAt[code];
+      _lastSeenAt[code] = now;
+      final isNewPresentation =
+          previousSeen == null || now.difference(previousSeen) >= _rearmDelay;
+      if (!isNewPresentation && _addedInCurrentView.contains(code)) return;
+      if (isNewPresentation) _addedInCurrentView.remove(code);
+      _addedInCurrentView.add(code);
+    } else {
+      // Keep the live camera from immediately re-adding a manually entered
+      // barcode that happens to be in front of the lens.
+      _lastSeenAt[code] = now;
+      _addedInCurrentView.add(code);
     }
-    Navigator.of(context).pop(code);
+    setState(() {
+      _barcodes.add(code);
+      _lastAddedCode = code;
+    });
+    unawaited(HapticFeedback.selectionClick());
+  }
+
+  void _removeOne(String code) {
+    final index = _barcodes.lastIndexOf(code);
+    if (index < 0) return;
+    setState(() => _barcodes.removeAt(index));
+  }
+
+  void _clearScanned() {
+    setState(() {
+      _barcodes.clear();
+      _lastAddedCode = null;
+    });
+  }
+
+  void _finish() {
+    if (_barcodes.isEmpty) return;
+    final result = List<String>.unmodifiable(_barcodes);
+    unawaited(_pauseCamera());
+    Navigator.of(context).pop(result);
   }
 
   Future<void> _enterManually() async {
+    _isPausedForDialog = true;
     await _pauseCamera();
     if (!mounted) return;
     final barcode = await showDialog<String>(
@@ -140,9 +208,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     );
     if (!mounted) return;
     if (barcode != null && barcode.trim().isNotEmpty) {
-      _completeScan(barcode);
-      return;
+      // Manual input is explicit, so it bypasses the camera cooldown but still
+      // updates it to prevent the live camera re-detecting the same code.
+      _addBarcode(barcode);
     }
+    _isPausedForDialog = false;
     unawaited(_startCamera());
   }
 
@@ -150,7 +220,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     final width = (constraints.maxWidth - 64).clamp(180.0, 320.0).toDouble();
     const height = 170.0;
     return Rect.fromCenter(
-      center: Offset(constraints.maxWidth / 2, constraints.maxHeight * 0.4),
+      center: Offset(constraints.maxWidth / 2, constraints.maxHeight * 0.32),
       width: width,
       height: height,
     );
@@ -172,7 +242,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
     return ColoredBox(
       color: Colors.black,
       child: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -196,7 +266,179 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                 icon: const Icon(Symbols.keyboard),
                 label: const Text('Enter barcode manually'),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: () => unawaited(_startCamera()),
+                child: const Text('Try camera again'),
+              ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String get _addButtonLabel {
+    final count = _barcodes.length;
+    return count == 1 ? 'Add 1 item to cart' : 'Add $count items to cart';
+  }
+
+  List<({String code, int quantity})> _groupedBarcodes() {
+    final counts = <String, int>{};
+    final order = <String>[];
+    for (final code in _barcodes) {
+      if (!counts.containsKey(code)) order.add(code);
+      counts[code] = (counts[code] ?? 0) + 1;
+    }
+    return [for (final code in order) (code: code, quantity: counts[code]!)];
+  }
+
+  Widget _buildScannedPanel(BuildContext context, BoxConstraints constraints) {
+    final scheme = Theme.of(context).colorScheme;
+    final grouped = _groupedBarcodes();
+    return Positioned(
+      left: AppSpacing.lg,
+      right: AppSpacing.lg,
+      bottom: AppSpacing.md,
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.46),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: Colors.white24),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Symbols.shopping_basket,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _barcodes.isEmpty
+                            ? 'Scanned items'
+                            : 'Scanned items (${_barcodes.length})',
+                        style: AppTypography.titleMedium.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    if (_barcodes.isNotEmpty)
+                      TextButton(
+                        onPressed: _clearScanned,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white70,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: const Text('Clear'),
+                      ),
+                  ],
+                ),
+                if (grouped.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      'Scan a barcode to add it to this list',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.labelMedium.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      itemCount: grouped.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(height: 1, color: Colors.white12),
+                      itemBuilder: (context, index) {
+                        final entry = grouped[index];
+                        return ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Symbols.qr_code_2,
+                            color: Colors.white70,
+                            size: 20,
+                          ),
+                          title: Text(
+                            entry.code,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.monoSmall.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (entry.quantity > 1)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.sm,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.full,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '×${entry.quantity}',
+                                    style: AppTypography.labelSmall.copyWith(
+                                      color: scheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              IconButton(
+                                tooltip: 'Remove ${entry.code}',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _removeOne(entry.code),
+                                icon: const Icon(
+                                  Symbols.close,
+                                  color: Colors.white70,
+                                  size: 20,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: _enterManually,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                  ),
+                  icon: const Icon(Symbols.keyboard),
+                  label: const Text('Enter barcode manually'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                FilledButton.icon(
+                  onPressed: _barcodes.isEmpty ? null : _finish,
+                  icon: const Icon(Symbols.add_shopping_cart),
+                  label: Text(_addButtonLabel),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -211,14 +453,18 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
           fit: StackFit.expand,
           children: [
             if (widget.scannerBuilder != null)
-              widget.scannerBuilder!(context, _completeScan)
+              widget.scannerBuilder!(
+                context,
+                (value) => _addBarcode(value, fromCamera: true),
+              )
             else
               MobileScanner(
                 controller: _controller,
-                onDetect: _onDetect,
-                scanWindow: frame,
+                // No scan window: the analyzer scans the full preview so a
+                // barcode that is close to (or partly crosses) the visual frame
+                // is still detected automatically.
                 tapToFocus: true,
-                errorBuilder: (_, _) => const ColoredBox(color: Colors.black),
+                errorBuilder: (_, error) => _cameraUnavailable(error),
               ),
             IgnorePointer(
               child: CustomPaint(painter: _ScanOverlayPainter(frame: frame)),
@@ -238,7 +484,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                   child: Text(
-                    'Align the barcode inside the frame',
+                    _lastAddedCode == null
+                        ? 'Align the barcode inside the frame'
+                        : 'Added $_lastAddedCode · scan next item',
                     textAlign: TextAlign.center,
                     style: AppTypography.labelLarge.copyWith(
                       color: Colors.white,
@@ -247,35 +495,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                 ),
               ),
             ),
-            Positioned(
-              left: AppSpacing.xl,
-              right: AppSpacing.xl,
-              bottom: AppSpacing.lg,
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _enterManually,
-                        icon: const Icon(Symbols.keyboard),
-                        label: const Text('Enter barcode manually'),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Scanned items are added to the current sale',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _buildScannedPanel(context, constraints),
           ],
         );
       },

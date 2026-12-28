@@ -36,6 +36,12 @@
   --color-neutral-container: #f1f0f5;
   --color-on-neutral-container: #44474f;
 
+  /* Deep, saturated dashboard KPI colours */
+  --color-kpi-sales: #1d4ed8;
+  --color-kpi-margin: #047857;
+  --color-kpi-low-stock: #b91c1c;
+  --color-kpi-sync: #6d28d9;
+
   /* Light surfaces */
   --color-light-surface: #f7f9fc;
   --color-light-surface-card: #ffffff;
@@ -147,6 +153,21 @@
 body {
   background: var(--color-light-surface);
   color: var(--color-light-on-surface);
+  /* Guard against accidental page-level horizontal scroll on small screens. */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Respect reduced-motion preferences across the dashboard shell and charts. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Material Symbols icon font (loaded in the root layout) */

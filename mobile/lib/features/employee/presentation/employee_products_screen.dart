@@ -58,11 +58,15 @@ class _EmployeeProductsScreenState
     setState(() => _products = const AsyncValue.loading());
     try {
       final api = ref.read(apiClientProvider);
-      final rawProducts = await api.get<dynamic>(
-        ApiEndpoints.products,
-        queryParameters: const <String, dynamic>{'limit': 200},
-      );
-      final rawCategories = await api.get<dynamic>(ApiEndpoints.categories);
+      final responses = await Future.wait<dynamic>([
+        api.get<dynamic>(
+          ApiEndpoints.products,
+          queryParameters: const <String, dynamic>{'limit': 200},
+        ),
+        api.get<dynamic>(ApiEndpoints.categories),
+      ]);
+      final rawProducts = responses[0];
+      final rawCategories = responses[1];
 
       final items = _extractList(rawProducts)
           .map((item) => PosProduct.fromJson(Map<String, dynamic>.from(item)))

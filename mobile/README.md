@@ -173,7 +173,7 @@ flutter gen-l10n
 `routerProvider` redirects based on auth state:
 
 1. Restoring the session → `/` (`SplashScreen`), held for at least
-   `AppDurations.splashHold` (1.8 s) on cold start so the brand screen never
+   `AppDurations.splashHold` (0.9 s) on cold start so the brand screen never
    flashes past
 2. Signed out → `/login` (or `/onboarding`); protected routes redirect to login
 3. `must_change_password` → `/change-password`

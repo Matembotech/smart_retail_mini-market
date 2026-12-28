@@ -20,6 +20,15 @@ Test Accounts (ask admin for passwords):
 Product in system:
 - sembe 1kg
 
+Barcode scanner (POS):
+- Open the POS screen and tap Scan Barcode.
+- Point the camera at a barcode; it is detected automatically.
+- Keep scanning to accumulate several products (scanning the same product
+  again after moving it away adds another unit).
+- Review the scanned list, remove mistakes, or use "Enter barcode manually"
+  as a fallback.
+- Tap "Add N items to cart" once to add everything to the current sale.
+
 Web Dashboard (optional):
 - Visit https://smart-retail-mini-market.vercel.app
 - Login with the same owner credentials.

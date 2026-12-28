@@ -190,6 +190,41 @@ void main() {
       expect(await repository.cachedProducts(), isEmpty);
     });
 
+    test('caches a product batch and updates existing rows', () async {
+      await repository.upsertCachedProducts([
+        (
+          id: 'p-1',
+          name: 'Sugar 1kg',
+          barcode: null,
+          payload: <String, dynamic>{'id': 'p-1', 'name': 'Sugar 1kg'},
+        ),
+        (
+          id: 'p-2',
+          name: 'Cooking Oil 1L',
+          barcode: null,
+          payload: <String, dynamic>{'id': 'p-2', 'name': 'Cooking Oil 1L'},
+        ),
+      ]);
+
+      var cached = await repository.cachedProducts();
+      expect(cached, hasLength(2));
+
+      await repository.upsertCachedProducts([
+        (
+          id: 'p-1',
+          name: 'Sugar 2kg',
+          barcode: '654321',
+          payload: <String, dynamic>{'id': 'p-1', 'name': 'Sugar 2kg'},
+        ),
+      ]);
+
+      cached = await repository.cachedProducts();
+      expect(cached, hasLength(2));
+      final sugar = cached.firstWhere((product) => product.id == 'p-1');
+      expect(sugar.name, 'Sugar 2kg');
+      expect(sugar.barcode, '654321');
+    });
+
     test('stores and updates app settings', () async {
       expect(await repository.getSetting('last_sync_at'), isNull);
 

@@ -45,11 +45,39 @@ class PosState {
   }
 }
 
+class BatchScanResult {
+  const BatchScanResult({
+    required this.addedCount,
+    this.failedBarcodes = const <String>[],
+    this.error,
+  });
+
+  final int addedCount;
+  final List<String> failedBarcodes;
+  final String? error;
+
+  bool get hasFailures => failedBarcodes.isNotEmpty || error != null;
+}
+
+class _BarcodeResolveAttempt {
+  const _BarcodeResolveAttempt({
+    required this.code,
+    this.resolution,
+    this.error,
+  });
+
+  final String code;
+  final BarcodeResolution? resolution;
+  final ApiException? error;
+}
+
 class PosController extends Notifier<PosState> {
   @override
   PosState build() => const PosState();
 
   PosRepository get _repository => ref.read(posRepositoryProvider);
+
+  Future<void>? _catalogueLoad;
 
   PosSale _localSaleWithItems(PosSale sale, List<PosSaleItem> items) {
     final subtotal = items.fold<double>(
@@ -75,8 +103,41 @@ class PosController extends Notifier<PosState> {
     );
   }
 
-  Future<void> loadCatalogue({String? search, String? categoryId}) async {
-    state = state.copyWith(isLoading: true, error: null);
+  Future<void> loadCatalogue({
+    String? search,
+    String? categoryId,
+    bool force = false,
+  }) async {
+    final hasFilter =
+        (search != null && search.trim().isNotEmpty) || categoryId != null;
+    // Re-entering product search should be instant when the catalogue is
+    // already in memory, and concurrent callers share one request.
+    if (!force && !hasFilter && state.products.isNotEmpty) return;
+    final inFlight = _catalogueLoad;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+    final future = _performLoadCatalogue(
+      search: search,
+      categoryId: categoryId,
+    );
+    _catalogueLoad = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_catalogueLoad, future)) _catalogueLoad = null;
+    }
+  }
+
+  Future<void> _performLoadCatalogue({
+    String? search,
+    String? categoryId,
+  }) async {
+    // Keep existing products visible during a background refresh instead of
+    // flashing a full-screen spinner.
+    final showBlockingLoader = state.products.isEmpty;
+    state = state.copyWith(isLoading: showBlockingLoader, error: null);
     try {
       final results = await Future.wait([
         _repository.listProducts(search: search, categoryId: categoryId),
@@ -194,20 +255,121 @@ class PosController extends Notifier<PosState> {
   }
 
   Future<bool> scanBarcode(String barcode) async {
-    if (!await ensureDraft()) return false;
+    final result = await addBarcodes(<String>[barcode]);
+    return result.addedCount > 0;
+  }
+
+  /// Adds all scanned barcodes to the draft sale as one batch.
+  ///
+  /// Duplicate scans become a single line with the summed quantity. If the
+  /// server rejects the batch (for example because one barcode is unknown),
+  /// unique barcodes are resolved in parallel so valid items still reach the
+  /// cart and the unknown ones are reported back to the caller.
+  Future<BatchScanResult> addBarcodes(List<String> barcodes) async {
+    final codes = barcodes
+        .map((code) => code.trim())
+        .where((code) => code.isNotEmpty)
+        .toList(growable: false);
+    if (codes.isEmpty) return const BatchScanResult(addedCount: 0);
+    if (!await ensureDraft()) {
+      return BatchScanResult(
+        addedCount: 0,
+        error: state.error ?? 'Could not start a sale.',
+      );
+    }
+    final sale = state.sale!;
+    if (sale.source == 'offline') {
+      const message =
+          'Barcode scanning requires an internet connection. Reconnect and try again.';
+      state = state.copyWith(isLoading: false, error: message);
+      return const BatchScanResult(addedCount: 0, error: message);
+    }
+
+    final quantities = <String, int>{};
+    for (final code in codes) {
+      quantities.update(code, (value) => value + 1, ifAbsent: () => 1);
+    }
+
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final resolution = await _repository.resolveBarcode(barcode);
-      final sale = await _repository.addItem(
-        saleId: state.sale!.id,
-        barcode: resolution.barcodeValue,
-        unitId: resolution.unitId,
+      final updated = await _repository.addBarcodeItems(
+        saleId: sale.id,
+        quantities: quantities,
       );
-      state = state.copyWith(sale: sale, isLoading: false);
-      return true;
+      state = state.copyWith(sale: updated, isLoading: false);
+      return BatchScanResult(addedCount: codes.length);
     } on ApiException catch (error) {
-      state = state.copyWith(isLoading: false, error: error.message);
-      return false;
+      if (error.isNetworkError) {
+        state = state.copyWith(isLoading: false, error: error.message);
+        return BatchScanResult(addedCount: 0, error: error.message);
+      }
+
+      final uniqueCodes = quantities.keys.toList(growable: false);
+      final attempts = await Future.wait(
+        uniqueCodes.map((code) async {
+          try {
+            return _BarcodeResolveAttempt(
+              code: code,
+              resolution: await _repository.resolveBarcode(code),
+            );
+          } on ApiException catch (resolveError) {
+            return _BarcodeResolveAttempt(code: code, error: resolveError);
+          } catch (_) {
+            return _BarcodeResolveAttempt(code: code);
+          }
+        }),
+      );
+      final resolved = attempts
+          .where((attempt) => attempt.resolution != null)
+          .toList(growable: false);
+      final failedCodes = <String>[
+        for (final attempt in attempts)
+          if (attempt.resolution == null) attempt.code,
+      ];
+
+      if (resolved.isEmpty) {
+        final message = error.message.isNotEmpty
+            ? error.message
+            : 'Barcode not found.';
+        state = state.copyWith(isLoading: false, error: message);
+        return BatchScanResult(
+          addedCount: 0,
+          failedBarcodes: failedCodes,
+          error: message,
+        );
+      }
+
+      final lines = <Map<String, Object?>>[
+        for (final attempt in resolved)
+          {
+            'product_id': attempt.resolution!.product.id,
+            'unit_id': attempt.resolution!.unitId,
+            'quantity': quantities[attempt.code]!.toStringAsFixed(4),
+          },
+      ];
+      try {
+        final updated = await _repository.addItems(saleId: sale.id, add: lines);
+        final addedCount = resolved.fold<int>(
+          0,
+          (total, attempt) => total + quantities[attempt.code]!,
+        );
+        state = state.copyWith(
+          sale: updated,
+          isLoading: false,
+          error: failedCodes.isEmpty ? null : 'Some barcodes were not found.',
+        );
+        return BatchScanResult(
+          addedCount: addedCount,
+          failedBarcodes: failedCodes,
+        );
+      } on ApiException catch (addError) {
+        state = state.copyWith(isLoading: false, error: addError.message);
+        return BatchScanResult(
+          addedCount: 0,
+          failedBarcodes: failedCodes,
+          error: addError.message,
+        );
+      }
     }
   }
 

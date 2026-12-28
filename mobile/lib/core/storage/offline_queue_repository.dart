@@ -155,6 +155,34 @@ class OfflineQueueRepository {
         );
   }
 
+  /// Replaces/inserts a whole catalogue snapshot in a single batch transaction.
+  ///
+  /// Caching a 200-product catalogue one round trip per row made POS screens
+  /// slow to settle on low-end devices. A batch performs the same work with a
+  /// single database transaction.
+  Future<void> upsertCachedProducts(
+    Iterable<
+      ({String id, String name, String? barcode, Map<String, dynamic> payload})
+    >
+    products,
+  ) async {
+    final now = DateTime.now();
+    final rows = <CachedProductsCompanion>[
+      for (final product in products)
+        CachedProductsCompanion.insert(
+          id: product.id,
+          name: product.name,
+          barcode: Value(product.barcode),
+          payloadJson: jsonEncode(product.payload),
+          updatedAt: now,
+        ),
+    ];
+    if (rows.isEmpty) return;
+    await _db.batch((batch) {
+      batch.insertAllOnConflictUpdate(_db.cachedProducts, rows);
+    });
+  }
+
   Future<List<CachedProduct>> cachedProducts() {
     return (_db.select(
       _db.cachedProducts,

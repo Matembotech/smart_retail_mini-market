@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BarcodeSvg } from "@/components/barcode-svg";
 import { ProductImageManager } from "@/components/products/product-image-manager";
 import { ProductOwnerActions } from "@/components/products/product-owner-actions";
+import { BackLink } from "@/components/shell/back-link";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { Category, ProductDetail } from "@/lib/api-types";
 import {
@@ -41,15 +41,7 @@ export default async function ProductDetailPage({
   return (
     <>
       <div className="flex items-center gap-sm">
-        <Link
-          href="/products"
-          className="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface-muted hover:text-light-on-surface"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Products
-        </Link>
+        <BackLink href="/products" label="Products" />
       </div>
 
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col gap-lg">

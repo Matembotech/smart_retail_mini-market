@@ -45,14 +45,16 @@ class PosRepository {
           (item) => PosProduct.fromJson(Map<String, dynamic>.from(item as Map)),
         )
         .toList(growable: false);
-    for (final product in products) {
-      await _offlineQueue.upsertCachedProduct(
-        id: product.id,
-        name: product.name,
-        barcode: null,
-        payload: product.toCacheJson(),
-      );
-    }
+    await _offlineQueue.upsertCachedProducts(
+      products.map(
+        (product) => (
+          id: product.id,
+          name: product.name,
+          barcode: null,
+          payload: product.toCacheJson(),
+        ),
+      ),
+    );
     return products;
   }
 
@@ -88,21 +90,48 @@ class PosRepository {
     String? barcode,
     String? unitId,
     double quantity = 1,
+  }) {
+    return addItems(
+      saleId: saleId,
+      add: [
+        {
+          'product_id': ?productId,
+          'barcode_value': ?barcode,
+          'unit_id': ?unitId,
+          'quantity': quantity.toStringAsFixed(4),
+        },
+      ],
+    );
+  }
+
+  /// Adds several lines to a draft sale in one PATCH request.
+  Future<PosSale> addItems({
+    required String saleId,
+    required List<Map<String, Object?>> add,
   }) async {
+    if (add.isEmpty) return getSale(saleId);
     final data = await _apiClient.patch<Map<String, dynamic>>(
       ApiEndpoints.saleItems(saleId),
-      data: {
-        'add': [
-          {
-            'product_id': ?productId,
-            'barcode_value': ?barcode,
-            'unit_id': ?unitId,
-            'quantity': quantity.toStringAsFixed(4),
-          },
-        ],
-      },
+      data: {'add': add},
     );
     return PosSale.fromJson(data);
+  }
+
+  /// Resolves and adds a batch of scanned barcodes in one server round trip.
+  Future<PosSale> addBarcodeItems({
+    required String saleId,
+    required Map<String, int> quantities,
+  }) {
+    return addItems(
+      saleId: saleId,
+      add: [
+        for (final entry in quantities.entries)
+          {
+            'barcode_value': entry.key,
+            'quantity': entry.value.toStringAsFixed(4),
+          },
+      ],
+    );
   }
 
   Future<PosSale> updateItem({

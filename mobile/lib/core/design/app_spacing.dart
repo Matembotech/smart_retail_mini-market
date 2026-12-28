@@ -27,9 +27,9 @@ abstract final class AppDurations {
 
   /// Minimum time the branded splash stays on screen during a cold start.
   ///
-  /// Override for design review or QA with
-  /// `--dart-define=SPLASH_HOLD_MS=6000`.
+  /// Kept short so startup feels responsive; override for design review or QA
+  /// with `--dart-define=SPLASH_HOLD_MS=1800`.
   static const Duration splashHold = Duration(
-    milliseconds: int.fromEnvironment('SPLASH_HOLD_MS', defaultValue: 6000),
+    milliseconds: int.fromEnvironment('SPLASH_HOLD_MS', defaultValue: 900),
   );
 }

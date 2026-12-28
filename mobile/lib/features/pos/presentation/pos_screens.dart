@@ -29,27 +29,38 @@ class PosCheckoutScreen extends ConsumerStatefulWidget {
 
 class _PosCheckoutScreenState extends ConsumerState<PosCheckoutScreen> {
   bool _showUnknownBarcode = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(
-      () => ref.read(posControllerProvider.notifier).loadCatalogue(),
-    );
-  }
+  String? _scanNotice;
+  bool _didAddPartialItems = false;
 
   Future<void> _scanBarcode() async {
-    final barcode = await openBarcodeScanner(context);
-    if (barcode == null || barcode.isEmpty || !mounted) return;
-    final success = await ref
+    final barcodes = await openBarcodeScanner(context);
+    if (barcodes == null || barcodes.isEmpty || !mounted) return;
+    final result = await ref
         .read(posControllerProvider.notifier)
-        .scanBarcode(barcode);
+        .addBarcodes(barcodes);
     if (!mounted) return;
-    if (success) {
+    if (result.addedCount > 0 && !result.hasFailures) {
+      setState(() {
+        _showUnknownBarcode = false;
+        _scanNotice = null;
+        _didAddPartialItems = false;
+      });
       context.go(AppRoutes.currentSale);
-    } else {
-      setState(() => _showUnknownBarcode = true);
+      return;
     }
+    final failed = result.failedBarcodes;
+    final message = result.addedCount > 0
+        ? 'Added ${result.addedCount} '
+              '${result.addedCount == 1 ? 'item' : 'items'}. '
+              'Not found: ${failed.join(', ')}'
+        : failed.isNotEmpty
+        ? 'Barcode not found: ${failed.join(', ')}'
+        : (result.error ?? 'Could not add scanned items.');
+    setState(() {
+      _showUnknownBarcode = true;
+      _scanNotice = message;
+      _didAddPartialItems = result.addedCount > 0;
+    });
   }
 
   @override
@@ -88,20 +99,6 @@ class _PosCheckoutScreenState extends ConsumerState<PosCheckoutScreen> {
                     icon: const Icon(Symbols.refresh),
                   ),
                 const NotificationBellButton(),
-                IconButton(
-                  tooltip: 'Sales history',
-                  onPressed: () => context.go(AppRoutes.salesHistory),
-                  icon: const Icon(Symbols.history),
-                ),
-                IconButton(
-                  tooltip: 'Sync status',
-                  onPressed: () => context.go(AppRoutes.syncStatus),
-                  style: IconButton.styleFrom(
-                    backgroundColor: scheme.surfaceContainerLowest,
-                    foregroundColor: scheme.primary,
-                  ),
-                  icon: const Icon(Symbols.cloud_sync),
-                ),
                 IconButton(
                   tooltip: 'Sales history',
                   onPressed: () => context.go(AppRoutes.salesHistory),
@@ -200,17 +197,24 @@ class _PosCheckoutScreenState extends ConsumerState<PosCheckoutScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  pos.error ?? 'Barcode not found. Search product manually.',
+                                  _scanNotice ?? pos.error ?? 'Barcode not found. Search product manually.',
                                   style: AppTypography.bodyMedium.copyWith(
                                     color: scheme.onTertiaryContainer,
                                   ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: () =>
-                                    context.go(AppRoutes.productSearch),
-                                child: const Text('Search'),
-                              ),
+                              if (_didAddPartialItems)
+                                TextButton(
+                                  onPressed: () =>
+                                      context.go(AppRoutes.currentSale),
+                                  child: const Text('View Cart'),
+                                )
+                              else
+                                TextButton(
+                                  onPressed: () =>
+                                      context.go(AppRoutes.productSearch),
+                                  child: const Text('Search'),
+                                ),
                             ],
                           ),
                         ),
@@ -442,18 +446,24 @@ class CurrentSaleScreen extends ConsumerWidget {
     }
 
     Future<void> scanBarcode() async {
-      final barcode = await openBarcodeScanner(context);
-      if (barcode == null || barcode.isEmpty || !context.mounted) return;
-      final success = await ref
+      final barcodes = await openBarcodeScanner(context);
+      if (barcodes == null || barcodes.isEmpty || !context.mounted) return;
+      final result = await ref
           .read(posControllerProvider.notifier)
-          .scanBarcode(barcode);
-      if (!context.mounted || success) return;
-      final error = ref.read(posControllerProvider).error;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error ?? 'Barcode not found. Search product manually.'),
-        ),
-      );
+          .addBarcodes(barcodes);
+      if (!context.mounted || (result.addedCount > 0 && !result.hasFailures)) {
+        return;
+      }
+      final failed = result.failedBarcodes;
+      final message = result.addedCount > 0
+          ? 'Added ${result.addedCount} '
+                '${result.addedCount == 1 ? 'item' : 'items'}. '
+                'Not found: ${failed.join(', ')}'
+          : failed.isNotEmpty
+          ? 'Barcode not found: ${failed.join(', ')}'
+          : (result.error ?? 'Barcode not found. Search product manually.');
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
 
     return Scaffold(

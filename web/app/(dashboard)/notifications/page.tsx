@@ -166,7 +166,7 @@ export default async function NotificationsPage() {
                         {notification.subject ?? notification.message ?? "Notification"}
                       </p>
                       {notification.body ? (
-                        <p className="font-body text-body-sm text-light-on-surface-muted line-clamp-2 max-w-md">
+                        <p className="font-body text-body-sm text-light-on-surface-muted line-clamp-2 max-w-[28rem]">
                           {notification.body}
                         </p>
                       ) : null}

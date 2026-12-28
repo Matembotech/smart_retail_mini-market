@@ -1,21 +1,14 @@
 import { redirect } from "next/navigation";
 
-import { Sidebar } from "@/components/shell/sidebar";
-import { TopBar } from "@/components/shell/topbar";
-import { ToastProvider } from "@/components/toast";
+import { DashboardShell } from "@/components/shell/dashboard-shell";
 import { ApiError, apiFetch, getAccessToken } from "@/lib/api";
 import { cachedApiFetch } from "@/lib/cached-api";
 import type { UserSummary } from "@/lib/api-types";
 import { logoutAction } from "@/lib/actions/auth";
 
-type Monitoring = {
-  sync_conflicts?: number;
-  pending_notifications?: number;
-};
-
 /**
- * Shared shell for every owner-dashboard page: session guard, fixed sidebar,
- * sticky top bar and the centered 1200px content column.
+ * Shared shell for every owner-dashboard page: session guard, responsive
+ * sidebar/drawer navigation, sticky top bar and the fluid content column.
  *
  * Every route below this layout is authenticated and reads the session
  * cookie, so the segment opts out of instant-navigation validation.
@@ -48,17 +41,17 @@ export default async function DashboardLayout({
       redirect("/change-password");
     }
     return (
-      <div className="min-h-screen flex items-center justify-center bg-light-surface p-page-margin">
-        <div className="max-w-[448px] w-full bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-col gap-md">
+      <div className="flex min-h-screen items-center justify-center bg-light-surface p-4 sm:p-6">
+        <div className="flex w-full max-w-[448px] flex-col gap-md rounded-lg border border-light-outline-variant bg-light-surface-card p-lg shadow-sm sm:p-xl">
           <h1 className="font-headline text-headline-sm text-light-on-surface">
             Can&apos;t reach the backend
           </h1>
-          <p className="font-body text-body-md text-light-on-surface-muted">
+          <p className="break-words font-body text-body-md text-light-on-surface-muted">
             {error instanceof ApiError
               ? error.message
               : "Unexpected error while loading your session."}
           </p>
-          <div className="flex items-center gap-md">
+          <div className="flex flex-wrap items-center gap-md">
             <a
               href="/dashboard"
               className="inline-flex items-center justify-center rounded-sm bg-primary px-lg py-sm font-label text-label-lg text-on-primary hover:bg-primary/90"
@@ -80,14 +73,12 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen flex bg-light-surface">
-      <Sidebar user={user} syncConflicts={syncConflicts} unreadNotifications={unreadNotifications} />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar user={user} unreadNotifications={unreadNotifications} />
-        <main className="flex-1 w-full max-w-[1200px] mx-auto p-page-margin flex flex-col gap-xl">
-          <ToastProvider>{children}</ToastProvider>
-        </main>
-      </div>
-    </div>
+    <DashboardShell
+      user={user}
+      syncConflicts={syncConflicts}
+      unreadNotifications={unreadNotifications}
+    >
+      {children}
+    </DashboardShell>
   );
 }

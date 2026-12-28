@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ReceiveForm } from "@/components/purchases/receive-form";
+import { BackLink } from "@/components/shell/back-link";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 
@@ -76,15 +76,7 @@ export default async function PurchaseDetailPage({
   return (
     <>
       <div className="flex items-center gap-sm">
-        <Link
-          href="/purchases"
-          className="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface-muted hover:text-light-on-surface"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Purchase orders
-        </Link>
+        <BackLink href="/purchases" label="Purchase orders" />
       </div>
 
       <section className="bg-light-surface-card border border-light-outline-variant rounded-lg p-xl shadow-sm flex flex-wrap items-start justify-between gap-md">
